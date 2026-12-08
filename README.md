@@ -66,7 +66,7 @@ that describes the design choice behind it. Section names are from the
 | Rotation of free or ball-jointed bodies under `RK4` | MuJoCo 4.0.0 or later | Order 4.00 under 4.1.0, order 2.00 under 3.17.0 | Changelog, version 4.0.0, item 5 |
 | Friction that is the same in every direction | `cone="elliptic"` | Pyramidal: slip at `tan(theta) = mu` along a contact axis and `mu / sqrt(2)` at 45 degrees (29% lower). Elliptic: `mu` in both | Computation > Friction cones: the pyramid's edges lie inside the elliptic cone it approximates |
 | Little creep under a static load | elliptic cone, larger `impratio`, smaller `solref` time constant | Creep speed `(1 - d) g sin(theta) tc / (2 impratio)`, matched to 4e-7 | Modeling > Preventing slip, "Slow slippage"; Overview > Softness and slip |
-| Contact force or acceleration of a body that is sliding | Average over 0.1 s or more, or fit a slope; do not read single steps | With the default `solref` a sliding body is out of contact for 29% to 97% of steps and the normal force comes in bursts (4.9 times the weight at 1 m/s). Mean friction is right: least-squares acceleration within 0.6% in all 26 settings, stopping distance within 0.2% | Computation > Soft contact model > Physical realism and soft contacts |
+| Contact force or acceleration of a body that is sliding | Fit a slope through every step of a window (0.5 s was used here); do not read single steps or difference two samples | With the default `solref = (0.02, 1)` a body sliding down a 35 degree slope is out of contact for 65% to 90% of steps (23 settings; 29% to 54% with a time constant of 0.1 s), so the normal force comes in bursts. For one contact the model's normal force at 1 m/s is 4.9 times the weight while the contact is active (formula D8, matched to 1e-15). Mean friction is right: least-squares acceleration within 0.6% in all 26 settings, stopping distance within 0.2%; a velocity difference between two samples 0.5 s apart scatters by 0.2% to 8.9% | Computation > Soft contact model > Physical realism and soft contacts |
 | A restitution set with direct-format `solref` | Keep at least 6 timesteps inside one contact (`h sqrt(K)` well below 2) | Within 1.7% of the model from 6 steps per contact; at 1 or 2 steps the ball leaves 4.0 or 1.9 times faster than it arrived | Modeling > Solver parameters: `refsafe` enforces `timeconst >= 2 h` for the positive format |
 | A timestep sweep with contacts | Keep `solref[0] >= 2 h` at every step of the sweep | `solref = (0.002, 1)` at `h = 2 ms` runs as `(0.004, 1)`: resting depth 4 times the nominal value | Modeling > Solver parameters (`refsafe`) |
 | A stack that stays up | Newton solver with enough iterations | Five boxes stand for 10 s up to `h = 20 ms` with Newton; they fall with 1 Newton iteration or 1 to 3 PGS or CG iterations | Overview > Softness and slip: the Newton solver is the more accurate one |
@@ -181,11 +181,11 @@ orders = measured_orders(rows)
 pytest -q
 ```
 
-`110 passed in 40.44s` on this machine (Python 3.12, MuJoCo 4.1.0). The tests assert that each case meets its
+`110 passed in 41.67s` on this machine (Python 3.12, MuJoCo 4.1.0). The tests assert that each case meets its
 tolerance at the recommended setting, that fitted orders are inside their bands, and that each
 analytic formula matches an independent calculation. One case, `incline_acceleration`, is
 asserted to be *outside* its predeclared tolerance, as a documented consequence of the contact
-model. Under Python 3.10 pip installs MuJoCo 3.17.0, where the same suite gives `110 passed, 3 warnings in 40.38s`: the
+model. Under Python 3.10 pip installs MuJoCo 3.17.0, where the same suite gives `110 passed, 3 warnings in 41.45s`: the
 tests expect one version difference there (RK4 is second-order for a free body's rotation under
 3.17.0 and fourth-order from 4.0.0, as the MuJoCo changelog records; see
 [docs/POSSIBLE_ISSUES.md](https://github.com/rkparikh77/simbreak/blob/main/docs/POSSIBLE_ISSUES.md)).

@@ -157,8 +157,9 @@ velocity, as its documentation states (Computation > Numerical integration: `v+ 
 `q+ = q + h v+`). Our own implementation of that rule on the derived equations follows MuJoCo's
 trajectory to 1e-10 over 5000 steps for `Euler` and for `implicit` (a test assertion) and shows
 the same spread of energies over the 12 initial conditions (0.32 to 2.34). The model has no joint
-damping, armature, friction loss, limits or contacts (checked on the compiled model), and the
-energy computed here from positions and velocities agrees with MuJoCo's own `mjData.energy`.
+damping, armature, friction loss, limits or contacts, and the energy computed here from positions
+and velocities agrees with MuJoCo's own `mjData.energy` (both are test assertions on the compiled
+model).
 Symplectic Euler proper, which is semi-implicit in the canonical momentum `p = M(q) v` and is not a
 MuJoCo integrator, keeps the energy of the same 12 runs within 0.2% at 200 s (within 0.9% at any
 time in a 60 s test) at the same `h` (D6). The two rules coincide when the mass matrix is constant,
@@ -211,11 +212,14 @@ In decreasing order of size:
    friction is more normal force. For one contact (elliptic cone, constant impedance) D8 derives:
    friction proportional to speed below `v1 = mu g tc / 2` (0.049 m/s for the default
    `solref = (0.02, 1)`, `mu = 0.5`), a normal force above the weight beyond `v1`, and no steady
-   contact at all beyond `v2 = g (1 - d + mu^2) tc / (2 mu)` (0.069 m/s). At 1 m/s the normal force
-   is 47.8 N on a body that weighs 9.81 N (matched to 1e-15). Measured: a block dragged at a fixed
+   contact at all beyond `v2 = g (1 - d + mu^2) tc / (2 mu)` (0.069 m/s; both speeds are for
+   constant impedance `d = 0.9`). At 1 m/s the model's normal force at the resting depth is 47.8 N
+   on a body that weighs 9.81 N (matched to 1e-15); this is the force while the contact is active,
+   not a time average. Measured: a block dragged at a fixed
    speed never leaves the surface at 0.5 and 0.9 times `v2` and is out of contact for 13%, 37% and
    80% of steps at 1.5 and 3 times `v2` and at 1 m/s. On a 35 degree incline, across 26 settings,
-   the body is out of contact for 29% to 97% of steps and hops by up to 1.6 mm.
+   the body is out of contact for 29% to 97% of steps (65% to 90% in the 23 settings with the
+   default `solref`) and hops by up to 1.6 mm.
 
    This is not specific to the test body or the cone:
 
@@ -227,7 +231,7 @@ In decreasing order of size:
    | one contact, elliptic, `noslip` 10 iterations | 86% | 4.6% | 0.10% |
    | one contact, elliptic, `solref = (0.1, 1)` | 54% | 0.4% | 0.02% |
    | box on four contacts, elliptic | 65% | 2.8% | 0.11% |
-   | box, pyramidal, default `solimp` (MuJoCo's default contact settings) | 66% | 4.1% | 0.13% |
+   | box, pyramidal, default `solimp` (MuJoCo's default cone, `solref` and `solimp`; friction 0.5, not the default 1) | 66% | 4.1% | 0.13% |
    | box, pyramidal, `noslip` 10 iterations | 67% | 4.8% | 0.10% |
    | box, elliptic, `solref = (0.1, 1)` | 29% | 0.7% | 0.02% |
 
@@ -266,7 +270,7 @@ In decreasing order of size:
 | Free or ball-jointed bodies under `RK4` | MuJoCo 4.0.0 or later | 5 |
 | Direction-independent friction | elliptic cone | 3.4 item 3 |
 | Little creep under static load | elliptic cone, larger `impratio`, smaller time constant | 3.4 item 5 |
-| Force or acceleration of a sliding body | average over 0.1 s or more; do not read single steps | 3.4 item 4 |
+| Force or acceleration of a sliding body | fit a slope through every step of a window (0.5 s here); do not read single steps or difference two samples | 3.4 item 4 |
 | Restitution from a direct-format `solref` | at least 6 timesteps per contact | 3.4 item 1 |
 | A timestep sweep with contacts | keep `solref[0] >= 2 h` throughout | 3.4 item 6 |
 | Stacks | Newton solver, enough iterations | 3.4 item 2 |
@@ -296,7 +300,9 @@ PREDICTIONS.md.
 ## 5. Limitations
 
 - One engine and one machine (macOS, Apple Silicon). Linux was not run. Results that depend on
-  chaotic motion are given as counts and ranges for that reason. The numbers are for MuJoCo 4.1.0. The test suite was also run
+  chaotic motion are given as counts and ranges for that reason. The numbers are for MuJoCo 4.1.0.
+  The full sweep was also run under 3.17.0: of 631 rows, the within/outside verdict differs in 7,
+  all of them the RK4 rows of `free_angular_momentum` described next. The test suite was also run
   under Python 3.10, where pip installs MuJoCo 3.17.0: every verdict is the same except one. Under
   3.17.0, RK4 conserves the angular momentum of a free body at order 2.00 instead of 4.00 (drift
   2.1e-7 instead of 2.2e-13 at 1 ms). The MuJoCo changelog for version 4.0.0 (item 5) records the

@@ -67,7 +67,15 @@ def test_models_match_constants():
     m, _ = load("pendulum.xml", Setting())
     assert m.body_mass[1] * 1.0**2 + m.body_inertia[1][1] == pytest.approx(smooth.J)
     assert m.body_mass[1] * 9.81 * abs(m.body_ipos[1][2]) == pytest.approx(smooth.MGL)
-    m, _ = load("double_pendulum.xml", Setting())
+    m, d = load("double_pendulum.xml", Setting())
+    # nothing in the model can dissipate or inject energy: the long-run energy results rest on this
+    assert not m.dof_damping.any() and not m.dof_armature.any() and not m.dof_frictionloss.any()
+    assert not m.jnt_stiffness.any() and not m.jnt_limited.any() and m.nu == 0 and m.ngeom == 0
+    assert m.ntendon == 0 and m.opt.density == 0 and m.opt.viscosity == 0 and not m.opt.wind.any()
+    m.opt.enableflags |= mujoco.mjtEnableBit.mjENBL_ENERGY
+    smooth.dp_set(d, (0.7, -0.4, 1.3, -2.1))
+    mujoco.mj_forward(m, d)  # our energy from (q, v) against MuJoCo's own bookkeeping
+    assert d.energy.sum() == pytest.approx(smooth.DP.energy(smooth.dp_state(d)), rel=1e-12)
     ref = an.DoublePendulum(m.body_mass[1], abs(m.body_ipos[1][2]), m.body_inertia[1][1],
                             abs(m.body_pos[2][2]), m.body_mass[2], abs(m.body_ipos[2][2]),
                             m.body_inertia[2][1])

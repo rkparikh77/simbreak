@@ -5,7 +5,9 @@ Euler or implicitfast yet conserves energy well under RK4", and under implicit "
     curl -sO https://raw.githubusercontent.com/google-deepmind/mujoco/main/doc/_static/pendulum.xml
     python scripts/doc_pendulum_check.py pendulum.xml
 
-The model belongs to the MuJoCo repository (Apache-2.0) and is not redistributed here.
+The model belongs to the MuJoCo repository, whose README licenses source code under Apache-2.0
+and the documents, images and videos in its doc directory under CC BY 4.0. The file is not
+redistributed here.
 """
 import sys
 

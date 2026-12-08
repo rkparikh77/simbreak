@@ -87,6 +87,13 @@ print(f"incline_acceleration, all {len(acc)} rows: end-point error {min(r['error
       f"steps without contact {min(r['extra']['fraction_of_steps_without_contact'] for r in acc):.2f} to "
       f"{max(r['extra']['fraction_of_steps_without_contact'] for r in acc):.2f}")
 
+dflt = [r for r in acc if "solref" not in r["variant"]]
+print(f"   of which default solref (0.02, 1), {len(dflt)} rows: steps without contact "
+      f"{min(r['extra']['fraction_of_steps_without_contact'] for r in dflt):.2f} to "
+      f"{max(r['extra']['fraction_of_steps_without_contact'] for r in dflt):.2f}; least-squares error up to "
+      f"{max(r['extra']['least_squares_error'] for r in dflt):.4f}; end-point error "
+      f"{min(r['error'] for r in dflt):.4f} to {max(r['error'] for r in dflt):.4f}")
+
 print("\n-- bounce, resting contact, collision")
 for r in find("bounce"):
     if r["integrator"] == "implicitfast":

@@ -162,7 +162,8 @@ quantity.
 
 - **A sliding contact chatters.** Cause derived in `docs/DERIVATIONS.md` D8 for one contact and
   matched by the engine to round-off: above a sliding speed of `g (1 - d + mu^2) tc / (2 mu)`
-  (0.069 m/s for the default `solref`, `mu = 0.5`) no steady contact exists, and the body hops.
+  (0.069 m/s for the default `solref`, `mu = 0.5` and constant impedance `d = 0.9`) no steady
+  contact exists, and the body hops.
   Measured to be the same for a box on four contacts, either cone, the default `solimp`, and with
   `noslip` iterations (docs/NOTE.md, 3.4). The mean friction force is right to 0.6% or better.
   It follows from the convex contact model, whose violation of complementarity is described in
