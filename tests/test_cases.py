@@ -109,19 +109,41 @@ def test_p7_euler_energy_bounded_rk4_energy_decays():
     assert rk4["final"] < 0 and -rk4["final"] > 0.8 * worst and rk4["late_over_early"] > 2
 
 
-def test_double_pendulum_long_run_energy_drift_signs():
-    """Not predicted: over 80 s at h = 1 ms an undamped double pendulum loses energy under Euler
-    and implicitfast (identically) and gains it under implicit (docs/NOTE.md, POSSIBLE_ISSUES.md)."""
-    e0 = smooth.DP.energy(np.array(smooth.Y0_DP)) + smooth.DP.G1 + smooth.DP.G2
-    left = {}
-    for i in (*EULER_FAMILY, "RK4"):
+ENSEMBLE = np.random.default_rng(1).uniform(-1.5, 1.5, size=(12, 2))  # joint angles, released from rest
+
+
+def _energy_left(integrator, q0, T=80.0, h=1e-3):
+    m, d = load("double_pendulum.xml", Setting(integrator, h))
+    d.qpos[:] = q0
+    e0 = smooth.DP.energy(smooth.dp_state(d)) + smooth.DP.G1 + smooth.DP.G2
+    mujoco.mj_step(m, d, int(round(T / h)))
+    e = (smooth.DP.energy(smooth.dp_state(d)) + smooth.DP.G1 + smooth.DP.G2) / e0
+    return e if np.isfinite(e) else np.inf
+
+
+def test_double_pendulum_long_run_energy_drift():
+    """Not predicted: over 80 s at h = 1 ms the first-order integrators change the energy of an
+    undamped double pendulum by tens of percent, in either direction depending on the initial
+    condition, and RK4 does not (docs/NOTE.md 3.2). The motion is chaotic, so single values are
+    not reproducible across platforms; the assertions are on counts over 12 initial conditions,
+    with margin (measured on MuJoCo 4.1.0 and 3.17.0: Euler 12 of 12 beyond 5%, 6 up and 6 down;
+    implicit 12 of 12 beyond 5%, 8 up and 4 down; RK4 within 2e-8)."""
+    for integ in ("Euler", "implicit"):
+        e = np.array([_energy_left(integ, q) for q in ENSEMBLE])
+        assert (np.abs(e - 1) > 0.05).sum() >= 8
+        assert (e > 1).sum() >= 2 and (e < 1).sum() >= 2
+    assert max(abs(_energy_left("RK4", q) - 1) for q in ENSEMBLE) < 1e-6  # measured 2e-8
+
+
+def test_euler_and_implicitfast_coincide_without_damping():
+    """With no joint damping implicitfast has nothing to treat implicitly on this model."""
+    out = []
+    for i in ("Euler", "implicitfast"):
         m, d = load("double_pendulum.xml", Setting(i, 1e-3))
         smooth.dp_set(d, smooth.Y0_DP)
-        mujoco.mj_step(m, d, 80000)
-        left[i] = (smooth.DP.energy(smooth.dp_state(d)) + smooth.DP.G1 + smooth.DP.G2) / e0
-    assert left["Euler"] < 0.6 and left["implicitfast"] == pytest.approx(left["Euler"], rel=1e-6)
-    assert left["implicit"] > 1.2
-    assert left["RK4"] == pytest.approx(1.0, abs=1e-6)
+        mujoco.mj_step(m, d, 5000)
+        out.append(smooth.dp_state(d))
+    assert np.abs(out[0] - out[1]).max() < 1e-9  # measured 0 on this machine
 
 
 @pytest.mark.parametrize("integrator,implicit", [("Euler", False), ("implicit", True)])
@@ -159,6 +181,41 @@ def test_p11_creep_scales_inversely_with_impratio():
 def test_sliding_block_leaves_the_surface():
     """The consequence of D8: steady sliding of a point contact proceeds in hops."""
     assert contact._block(contact.REC, contact.TH_SLIDE)[2] > 1e-4  # more than 0.1 mm of air
+
+
+@pytest.mark.parametrize("params", [dict(), dict(cone="pyramidal"), dict(box=True),
+                                    dict(box=True, cone="pyramidal", solimp=contact.DEFAULT_SOLIMP),
+                                    dict(box=True, cone="pyramidal", noslip=10)])
+def test_sliding_chatter_is_not_specific_to_one_contact_or_cone(params):
+    """A sliding body is out of contact for much of the time with one contact or four, either
+    cone, default solimp, noslip on; yet the mean friction is right. Measured: 65% to 87% of steps
+    without contact, least-squares acceleration within 0.3% (the bounds below leave a factor 2
+    and 5, because the hop sequence is sensitive to round-off)."""
+    _, _, _, fit, air = contact._block(contact.S("t", **params), contact.TH_SLIDE)
+    assert air > 0.3
+    assert fit == pytest.approx(an.sliding_acceleration(contact.TH_SLIDE, contact.MU), rel=1.5e-2)
+
+
+def test_contact_is_lost_above_the_derived_sliding_speed():
+    S = contact.S
+    assert contact._driven_slide(S("below", speed=0.9 * contact.V_LOSS))[0] == 0.0
+    assert contact._driven_slide(S("above", speed=1.5 * contact.V_LOSS))[0] > 0.02  # measured 0.13
+
+
+def test_rk4_pendulum_period_small_amplitude_order_and_large_amplitude_sign_change():
+    """D14: at 0.1 rad the RK4 period error is a clean h^4 (the predeclared band). At 2 rad an
+    h^4 term (period too long) and an h^5 term that grows with time (amplitude decay shortens the
+    period) have opposite signs and cancel near 5 ms, so the fitted slope there is not an order."""
+    from simbreak.case import RK4_COARSE, fit_order
+    case = CASES["pendulum_period"]
+    err = lambda h, a: run_setting(case, Setting("RK4", h, f"theta0={a:g}", (("theta0", a),)))
+    low, high = smooth.RK4_PREDECLARED[1:]
+    assert low <= fit_order(RK4_COARSE, [err(h, 0.1)["error"] for h in RK4_COARSE]) <= high
+    signed = lambda h: (lambda r: r["measured"] - r["analytic"])(err(h, 2.0))
+    assert signed(4e-2) < 0 and signed(1e-2) < 0 and signed(2.5e-3) > 0
+    a, b = np.linalg.solve([[4e-2**4, 4e-2**5], [1e-2**4, 1e-2**5]], [signed(4e-2), signed(1e-2)])
+    assert a > 0 > b
+    assert signed(2.5e-3) == pytest.approx(a * 2.5e-3**4 + b * 2.5e-3**5, rel=0.3)  # two terms explain it
 
 
 def test_p15_rest_penetration_follows_refsafe():

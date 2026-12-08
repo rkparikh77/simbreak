@@ -5,7 +5,7 @@
  "python": "3.12.0",
  "platform": "macOS-27.2.1-arm64-arm-64bit",
  "date": "2026-12-07",
- "seconds": 122.6,
+ "seconds": 48.3,
  "rows": [
   {
    "case": "projectile",
@@ -3718,6 +3718,136 @@
    "extra": {}
   },
   {
+   "case": "double_pendulum_state",
+   "variant": "T = 1.5 s",
+   "integrator": "RK4",
+   "timestep": 0.02,
+   "measured": -0.19411608292186974,
+   "analytic": -0.19410692649110403,
+   "error": 4.717209700464081e-05,
+   "tolerance": 1e-08,
+   "passed": false,
+   "recommended": false,
+   "extra": {}
+  },
+  {
+   "case": "double_pendulum_state",
+   "variant": "T = 1.5 s",
+   "integrator": "RK4",
+   "timestep": 0.01,
+   "measured": -0.19410734429576335,
+   "analytic": -0.19410692649110403,
+   "error": 2.152445906319095e-06,
+   "tolerance": 1e-08,
+   "passed": false,
+   "recommended": false,
+   "extra": {}
+  },
+  {
+   "case": "double_pendulum_state",
+   "variant": "T = 1.5 s",
+   "integrator": "RK4",
+   "timestep": 0.005,
+   "measured": -0.19410694761171643,
+   "analytic": -0.19410692649110403,
+   "error": 1.0880916399891437e-07,
+   "tolerance": 1e-08,
+   "passed": false,
+   "recommended": false,
+   "extra": {}
+  },
+  {
+   "case": "double_pendulum_state",
+   "variant": "T = 1.5 s",
+   "integrator": "RK4",
+   "timestep": 0.0025,
+   "measured": -0.1941069276532762,
+   "analytic": -0.19410692649110403,
+   "error": 5.987278172234855e-09,
+   "tolerance": 1e-08,
+   "passed": true,
+   "recommended": false,
+   "extra": {}
+  },
+  {
+   "case": "double_pendulum_state",
+   "variant": "T = 1.5 s",
+   "integrator": "RK4",
+   "timestep": 0.001,
+   "measured": -0.19410692651842715,
+   "analytic": -0.19410692649110403,
+   "error": 1.4076321997305967e-10,
+   "tolerance": 1e-08,
+   "passed": true,
+   "recommended": false,
+   "extra": {}
+  },
+  {
+   "case": "double_pendulum_state",
+   "variant": "T = 2.5 s",
+   "integrator": "RK4",
+   "timestep": 0.02,
+   "measured": 0.6292578560306419,
+   "analytic": 0.6293755423927684,
+   "error": 0.00018698909347363514,
+   "tolerance": 1e-08,
+   "passed": false,
+   "recommended": false,
+   "extra": {}
+  },
+  {
+   "case": "double_pendulum_state",
+   "variant": "T = 2.5 s",
+   "integrator": "RK4",
+   "timestep": 0.01,
+   "measured": 0.6293714237946174,
+   "analytic": 0.6293755423927684,
+   "error": 6.543943756238853e-06,
+   "tolerance": 1e-08,
+   "passed": false,
+   "recommended": false,
+   "extra": {}
+  },
+  {
+   "case": "double_pendulum_state",
+   "variant": "T = 2.5 s",
+   "integrator": "RK4",
+   "timestep": 0.005,
+   "measured": 0.6293754021073517,
+   "analytic": 0.6293755423927684,
+   "error": 2.2289619992902115e-07,
+   "tolerance": 1e-08,
+   "passed": false,
+   "recommended": false,
+   "extra": {}
+  },
+  {
+   "case": "double_pendulum_state",
+   "variant": "T = 2.5 s",
+   "integrator": "RK4",
+   "timestep": 0.0025,
+   "measured": 0.6293755373911719,
+   "analytic": 0.6293755423927684,
+   "error": 7.946919022793482e-09,
+   "tolerance": 1e-08,
+   "passed": true,
+   "recommended": false,
+   "extra": {}
+  },
+  {
+   "case": "double_pendulum_state",
+   "variant": "T = 2.5 s",
+   "integrator": "RK4",
+   "timestep": 0.001,
+   "measured": 0.6293755423229055,
+   "analytic": 0.6293755423927684,
+   "error": 1.1100350830710561e-10,
+   "tolerance": 1e-08,
+   "passed": true,
+   "recommended": false,
+   "extra": {}
+  },
+  {
    "case": "double_pendulum_energy",
    "variant": "",
    "integrator": "Euler",
@@ -5458,7 +5588,10 @@
    "passed": false,
    "recommended": false,
    "extra": {
-    "max_height_above_surface_m": 0.0022691035485752635
+    "max_height_above_surface_m": 0.0022691035485752635,
+    "least_squares_acceleration": 1.6162095724920258,
+    "least_squares_error": 0.004578137367991841,
+    "fraction_of_steps_without_contact": 0.868
    }
   },
   {
@@ -5473,7 +5606,10 @@
    "passed": false,
    "recommended": false,
    "extra": {
-    "max_height_above_surface_m": 0.0010844264217194266
+    "max_height_above_surface_m": 0.0010844264217194266,
+    "least_squares_acceleration": 1.607206399052274,
+    "least_squares_error": 0.001017913638290402,
+    "fraction_of_steps_without_contact": 0.86
    }
   },
   {
@@ -5488,7 +5624,10 @@
    "passed": false,
    "recommended": false,
    "extra": {
-    "max_height_above_surface_m": 0.000614429274180395
+    "max_height_above_surface_m": 0.000614429274180395,
+    "least_squares_acceleration": 1.6057746096352619,
+    "least_squares_error": 0.0019078627947154425,
+    "fraction_of_steps_without_contact": 0.853
    }
   },
   {
@@ -5503,7 +5642,10 @@
    "passed": false,
    "recommended": false,
    "extra": {
-    "max_height_above_surface_m": 0.0022691035485752475
+    "max_height_above_surface_m": 0.0022691035485752475,
+    "least_squares_acceleration": 1.6162095724920253,
+    "least_squares_error": 0.004578137367991397,
+    "fraction_of_steps_without_contact": 0.868
    }
   },
   {
@@ -5518,7 +5660,10 @@
    "passed": false,
    "recommended": false,
    "extra": {
-    "max_height_above_surface_m": 0.0010844264217194151
+    "max_height_above_surface_m": 0.0010844264217194151,
+    "least_squares_acceleration": 1.6072063990522745,
+    "least_squares_error": 0.0010179136382900689,
+    "fraction_of_steps_without_contact": 0.86
    }
   },
   {
@@ -5533,7 +5678,10 @@
    "passed": false,
    "recommended": false,
    "extra": {
-    "max_height_above_surface_m": 0.0006144292741804044
+    "max_height_above_surface_m": 0.0006144292741804044,
+    "least_squares_acceleration": 1.6057746096352632,
+    "least_squares_error": 0.0019078627947145543,
+    "fraction_of_steps_without_contact": 0.853
    }
   },
   {
@@ -5548,7 +5696,10 @@
    "passed": false,
    "recommended": false,
    "extra": {
-    "max_height_above_surface_m": 0.0022691035485752475
+    "max_height_above_surface_m": 0.0022691035485752475,
+    "least_squares_acceleration": 1.6162095724920253,
+    "least_squares_error": 0.004578137367991397,
+    "fraction_of_steps_without_contact": 0.868
    }
   },
   {
@@ -5563,7 +5714,10 @@
    "passed": false,
    "recommended": true,
    "extra": {
-    "max_height_above_surface_m": 0.0010844264217194151
+    "max_height_above_surface_m": 0.0010844264217194151,
+    "least_squares_acceleration": 1.6072063990522745,
+    "least_squares_error": 0.0010179136382900689,
+    "fraction_of_steps_without_contact": 0.86
    }
   },
   {
@@ -5578,7 +5732,10 @@
    "passed": false,
    "recommended": false,
    "extra": {
-    "max_height_above_surface_m": 0.0006144292741804044
+    "max_height_above_surface_m": 0.0006144292741804044,
+    "least_squares_acceleration": 1.6057746096352632,
+    "least_squares_error": 0.0019078627947145543,
+    "fraction_of_steps_without_contact": 0.853
    }
   },
   {
@@ -5593,7 +5750,10 @@
    "passed": false,
    "recommended": false,
    "extra": {
-    "max_height_above_surface_m": 0.0002763719738748059
+    "max_height_above_surface_m": 0.0002763719738748059,
+    "least_squares_acceleration": 1.609324262901837,
+    "least_squares_error": 0.00029847487802836525,
+    "fraction_of_steps_without_contact": 0.868
    }
   },
   {
@@ -5608,7 +5768,10 @@
    "passed": false,
    "recommended": false,
    "extra": {
-    "max_height_above_surface_m": 0.00047365713174729856
+    "max_height_above_surface_m": 0.00047365713174729856,
+    "least_squares_acceleration": 1.6074518218707963,
+    "least_squares_error": 0.0008653675810865735,
+    "fraction_of_steps_without_contact": 0.874
    }
   },
   {
@@ -5623,7 +5786,10 @@
    "passed": false,
    "recommended": false,
    "extra": {
-    "max_height_above_surface_m": 5.0834947849290865e-05
+    "max_height_above_surface_m": 5.0834947849290865e-05,
+    "least_squares_acceleration": 1.6083685827638174,
+    "least_squares_error": 0.0002955417577541475,
+    "fraction_of_steps_without_contact": 0.877
    }
   },
   {
@@ -5638,7 +5804,10 @@
    "passed": false,
    "recommended": false,
    "extra": {
-    "max_height_above_surface_m": 0.0010844264217194706
+    "max_height_above_surface_m": 0.0010844264217194706,
+    "least_squares_acceleration": 1.6072063990522785,
+    "least_squares_error": 0.0010179136382876264,
+    "fraction_of_steps_without_contact": 0.86
    }
   },
   {
@@ -5653,7 +5822,10 @@
    "passed": false,
    "recommended": false,
    "extra": {
-    "max_height_above_surface_m": 0.0014270603974928413
+    "max_height_above_surface_m": 0.0014270603974928413,
+    "least_squares_acceleration": 1.6130929768289581,
+    "least_squares_error": 0.002640972832264943,
+    "fraction_of_steps_without_contact": 0.868
    }
   },
   {
@@ -5668,7 +5840,10 @@
    "passed": true,
    "recommended": false,
    "extra": {
-    "max_height_above_surface_m": 0.0014999181177149177
+    "max_height_above_surface_m": 0.0014999181177149177,
+    "least_squares_acceleration": 2.7905571304929064,
+    "least_squares_error": 0.0017537816574972886,
+    "fraction_of_steps_without_contact": 0.902
    }
   },
   {
@@ -5683,7 +5858,10 @@
    "passed": false,
    "recommended": false,
    "extra": {
-    "max_height_above_surface_m": 0.0004960004226271419
+    "max_height_above_surface_m": 0.0004960004226271419,
+    "least_squares_acceleration": 1.6057185257245103,
+    "least_squares_error": 0.0019427225502557377,
+    "fraction_of_steps_without_contact": 0.856
    }
   },
   {
@@ -5698,7 +5876,10 @@
    "passed": false,
    "recommended": false,
    "extra": {
-    "max_height_above_surface_m": 0.001643410811838884
+    "max_height_above_surface_m": 0.001643410811838884,
+    "least_squares_acceleration": 1.5996739758611271,
+    "least_squares_error": 0.005699798826955926,
+    "fraction_of_steps_without_contact": 0.966
    }
   },
   {
@@ -5713,7 +5894,154 @@
    "passed": false,
    "recommended": false,
    "extra": {
-    "max_height_above_surface_m": 0.0011681817549272272
+    "max_height_above_surface_m": 0.0011681817549272272,
+    "least_squares_acceleration": 1.6112138547656751,
+    "least_squares_error": 0.0014729776821624796,
+    "fraction_of_steps_without_contact": 0.854
+   }
+  },
+  {
+   "case": "incline_acceleration",
+   "variant": "elliptic, noslip=10",
+   "integrator": "implicitfast",
+   "timestep": 0.001,
+   "measured": 1.6829709976875646,
+   "analytic": 1.608844063366257,
+   "error": 0.046074654473478575,
+   "tolerance": 0.01,
+   "passed": false,
+   "recommended": false,
+   "extra": {
+    "max_height_above_surface_m": 0.001084426421719419,
+    "least_squares_acceleration": 1.6072063990522747,
+    "least_squares_error": 0.0010179136382899578,
+    "fraction_of_steps_without_contact": 0.86
+   }
+  },
+  {
+   "case": "incline_acceleration",
+   "variant": "elliptic, solref=(0.1, 1)",
+   "integrator": "implicitfast",
+   "timestep": 0.001,
+   "measured": 1.602759293221082,
+   "analytic": 1.608844063366257,
+   "error": 0.0037820757671465856,
+   "tolerance": 0.01,
+   "passed": true,
+   "recommended": false,
+   "extra": {
+    "max_height_above_surface_m": 8.709945482447854e-05,
+    "least_squares_acceleration": 1.6084962259977522,
+    "least_squares_error": 0.00021620328310567594,
+    "fraction_of_steps_without_contact": 0.538
+   }
+  },
+  {
+   "case": "incline_acceleration",
+   "variant": "pyramidal, default solimp",
+   "integrator": "implicitfast",
+   "timestep": 0.001,
+   "measured": 1.5836078369251516,
+   "analytic": 1.608844063366257,
+   "error": 0.0156859368883163,
+   "tolerance": 0.01,
+   "passed": false,
+   "recommended": false,
+   "extra": {
+    "max_height_above_surface_m": 0.001503554960263212,
+    "least_squares_acceleration": 1.612433962546607,
+    "least_squares_error": 0.0022313530951152405,
+    "fraction_of_steps_without_contact": 0.858
+   }
+  },
+  {
+   "case": "incline_acceleration",
+   "variant": "box, elliptic",
+   "integrator": "implicitfast",
+   "timestep": 0.001,
+   "measured": 1.5630674930927473,
+   "analytic": 1.608844063366257,
+   "error": 0.028453080889473778,
+   "tolerance": 0.01,
+   "passed": false,
+   "recommended": false,
+   "extra": {
+    "max_height_above_surface_m": 0.000711839600782041,
+    "least_squares_acceleration": 1.6105791783336862,
+    "least_squares_error": 0.0010784854834213764,
+    "fraction_of_steps_without_contact": 0.65
+   }
+  },
+  {
+   "case": "incline_acceleration",
+   "variant": "box, pyramidal",
+   "integrator": "implicitfast",
+   "timestep": 0.001,
+   "measured": 1.6856996384738165,
+   "analytic": 1.608844063366257,
+   "error": 0.047770680115977855,
+   "tolerance": 0.01,
+   "passed": false,
+   "recommended": false,
+   "extra": {
+    "max_height_above_surface_m": 0.0007274348098519207,
+    "least_squares_acceleration": 1.610453186797261,
+    "least_squares_error": 0.0010001736449440912,
+    "fraction_of_steps_without_contact": 0.67
+   }
+  },
+  {
+   "case": "incline_acceleration",
+   "variant": "box, pyramidal, default solimp",
+   "integrator": "implicitfast",
+   "timestep": 0.001,
+   "measured": 1.5425097179617198,
+   "analytic": 1.608844063366257,
+   "error": 0.04123105956318909,
+   "tolerance": 0.01,
+   "passed": false,
+   "recommended": false,
+   "extra": {
+    "max_height_above_surface_m": 0.0007473281409118432,
+    "least_squares_acceleration": 1.606678331081296,
+    "least_squares_error": 0.0013461418258458036,
+    "fraction_of_steps_without_contact": 0.662
+   }
+  },
+  {
+   "case": "incline_acceleration",
+   "variant": "box, pyramidal, noslip=10",
+   "integrator": "implicitfast",
+   "timestep": 0.001,
+   "measured": 1.6856996384738936,
+   "analytic": 1.608844063366257,
+   "error": 0.04777068011602575,
+   "tolerance": 0.01,
+   "passed": false,
+   "recommended": false,
+   "extra": {
+    "max_height_above_surface_m": 0.0007274348098517264,
+    "least_squares_acceleration": 1.6104531867973038,
+    "least_squares_error": 0.0010001736449707366,
+    "fraction_of_steps_without_contact": 0.67
+   }
+  },
+  {
+   "case": "incline_acceleration",
+   "variant": "box, elliptic, solref=(0.1, 1)",
+   "integrator": "implicitfast",
+   "timestep": 0.001,
+   "measured": 1.5980084737717264,
+   "analytic": 1.608844063366257,
+   "error": 0.006735015432048081,
+   "tolerance": 0.01,
+   "passed": true,
+   "recommended": false,
+   "extra": {
+    "max_height_above_surface_m": 0.0002422950839548535,
+    "least_squares_acceleration": 1.6090962056075402,
+    "least_squares_error": 0.00015672261036625557,
+    "fraction_of_steps_without_contact": 0.292
    }
   },
   {
@@ -6128,6 +6456,81 @@
    "extra": {
     "weight_N": 9.81,
     "friction_over_normal": 0.5
+   }
+  },
+  {
+   "case": "sliding_contact_loss",
+   "variant": "0.5 x contact-loss speed",
+   "integrator": "implicitfast",
+   "timestep": 0.001,
+   "measured": 0.0,
+   "analytic": null,
+   "error": null,
+   "tolerance": null,
+   "passed": null,
+   "recommended": false,
+   "extra": {
+    "speed_over_contact_loss_speed": 0.5
+   }
+  },
+  {
+   "case": "sliding_contact_loss",
+   "variant": "0.9 x contact-loss speed",
+   "integrator": "implicitfast",
+   "timestep": 0.001,
+   "measured": 0.0,
+   "analytic": null,
+   "error": null,
+   "tolerance": null,
+   "passed": null,
+   "recommended": false,
+   "extra": {
+    "speed_over_contact_loss_speed": 0.9
+   }
+  },
+  {
+   "case": "sliding_contact_loss",
+   "variant": "1.5 x contact-loss speed",
+   "integrator": "implicitfast",
+   "timestep": 0.001,
+   "measured": 0.127,
+   "analytic": null,
+   "error": null,
+   "tolerance": null,
+   "passed": null,
+   "recommended": false,
+   "extra": {
+    "speed_over_contact_loss_speed": 1.5
+   }
+  },
+  {
+   "case": "sliding_contact_loss",
+   "variant": "3 x contact-loss speed",
+   "integrator": "implicitfast",
+   "timestep": 0.001,
+   "measured": 0.366,
+   "analytic": null,
+   "error": null,
+   "tolerance": null,
+   "passed": null,
+   "recommended": false,
+   "extra": {
+    "speed_over_contact_loss_speed": 3.0
+   }
+  },
+  {
+   "case": "sliding_contact_loss",
+   "variant": "1 m/s",
+   "integrator": "implicitfast",
+   "timestep": 0.001,
+   "measured": 0.798,
+   "analytic": null,
+   "error": null,
+   "tolerance": null,
+   "passed": null,
+   "recommended": true,
+   "extra": {
+    "speed_over_contact_loss_speed": 14.562399883500802
    }
   },
   {
@@ -8514,55 +8917,73 @@
    "case": "projectile",
    "variant": "",
    "integrator": "Euler",
-   "order": 1.0000000000080222
+   "order": 1.0000000000080222,
+   "ci95_halfwidth": 6.125985879286611e-12,
+   "points": 5
   },
   {
    "case": "projectile",
    "variant": "",
    "integrator": "implicit",
-   "order": 1.0000000000080222
+   "order": 1.0000000000080222,
+   "ci95_halfwidth": 6.125985879286611e-12,
+   "points": 5
   },
   {
    "case": "projectile",
    "variant": "",
    "integrator": "implicitfast",
-   "order": 1.0000000000080207
+   "order": 1.0000000000080207,
+   "ci95_halfwidth": 6.120031038533909e-12,
+   "points": 5
   },
   {
    "case": "projectile",
    "variant": "",
    "integrator": "RK4",
-   "order": null
+   "order": null,
+   "ci95_halfwidth": null,
+   "points": 0
   },
   {
    "case": "free_linear_momentum",
    "variant": "",
    "integrator": "Euler",
-   "order": null
+   "order": null,
+   "ci95_halfwidth": null,
+   "points": 0
   },
   {
    "case": "free_linear_momentum",
    "variant": "",
    "integrator": "implicit",
-   "order": null
+   "order": null,
+   "ci95_halfwidth": null,
+   "points": 0
   },
   {
    "case": "free_linear_momentum",
    "variant": "",
    "integrator": "implicitfast",
-   "order": null
+   "order": null,
+   "ci95_halfwidth": null,
+   "points": 0
   },
   {
    "case": "free_linear_momentum",
    "variant": "",
    "integrator": "RK4",
-   "order": null
+   "order": null,
+   "ci95_halfwidth": null,
+   "points": 0
   },
   {
    "case": "free_angular_momentum",
    "variant": "",
    "integrator": "Euler",
    "order": 1.0010831594257612,
+   "ci95_halfwidth": 0.0007656580436178347,
+   "points": 5,
    "theory": 1,
    "low": 0.7,
    "high": 1.3,
@@ -8573,6 +8994,8 @@
    "variant": "",
    "integrator": "implicit",
    "order": 0.9977734563851511,
+   "ci95_halfwidth": 0.001573482074754939,
+   "points": 5,
    "theory": 1,
    "low": 0.7,
    "high": 1.3,
@@ -8583,6 +9006,8 @@
    "variant": "",
    "integrator": "implicitfast",
    "order": 0.9977734563870312,
+   "ci95_halfwidth": 0.001573482077741214,
+   "points": 5,
    "theory": 1,
    "low": 0.7,
    "high": 1.3,
@@ -8593,9 +9018,11 @@
    "variant": "",
    "integrator": "RK4",
    "order": 4.000317746836707,
+   "ci95_halfwidth": 8.29505391866018e-05,
+   "points": 5,
    "theory": 4,
    "low": 3.5,
-   "high": 5.7,
+   "high": 5.5,
    "within_band": true
   },
   {
@@ -8603,6 +9030,8 @@
    "variant": "",
    "integrator": "Euler",
    "order": 1.0026571280663938,
+   "ci95_halfwidth": 0.0018826072216647043,
+   "points": 5,
    "theory": 1,
    "low": 0.7,
    "high": 1.3,
@@ -8613,6 +9042,8 @@
    "variant": "",
    "integrator": "implicit",
    "order": 0.997453608630489,
+   "ci95_halfwidth": 0.0017980434827598827,
+   "points": 5,
    "theory": 1,
    "low": 0.7,
    "high": 1.3,
@@ -8623,6 +9054,8 @@
    "variant": "",
    "integrator": "implicitfast",
    "order": 0.9974536086305499,
+   "ci95_halfwidth": 0.001798043482630388,
+   "points": 5,
    "theory": 1,
    "low": 0.7,
    "high": 1.3,
@@ -8633,64 +9066,84 @@
    "variant": "",
    "integrator": "RK4",
    "order": 4.179590302002897,
+   "ci95_halfwidth": 1.200538804657095,
+   "points": 3,
    "theory": 4,
    "low": 3.5,
-   "high": 5.7,
+   "high": 5.5,
    "within_band": true
   },
   {
    "case": "intermediate_axis",
    "variant": "",
    "integrator": "Euler",
-   "order": 0.9970409391014609
+   "order": 0.9970409391014609,
+   "ci95_halfwidth": 0.0008177408567741497,
+   "points": 3
   },
   {
    "case": "intermediate_axis",
    "variant": "",
    "integrator": "implicit",
-   "order": 1.0029662721417318
+   "order": 1.0029662721417318,
+   "ci95_halfwidth": 0.0009770898163084924,
+   "points": 3
   },
   {
    "case": "intermediate_axis",
    "variant": "",
    "integrator": "implicitfast",
-   "order": 1.002966272141673
+   "order": 1.002966272141673,
+   "ci95_halfwidth": 0.0009770898158713902,
+   "points": 3
   },
   {
    "case": "intermediate_axis",
    "variant": "",
    "integrator": "RK4",
-   "order": -0.005534587717620276
+   "order": -0.005534587717620276,
+   "ci95_halfwidth": 0.03294850253417475,
+   "points": 3
   },
   {
    "case": "symmetric_top",
    "variant": "",
    "integrator": "Euler",
-   "order": 1.9999903698492842
+   "order": 1.9999903698492842,
+   "ci95_halfwidth": 9.036900819298503e-06,
+   "points": 5
   },
   {
    "case": "symmetric_top",
    "variant": "",
    "integrator": "implicit",
-   "order": 1.9999813153281323
+   "order": 1.9999813153281323,
+   "ci95_halfwidth": 2.4401633537092425e-05,
+   "points": 5
   },
   {
    "case": "symmetric_top",
    "variant": "",
    "integrator": "implicitfast",
-   "order": 1.999981315323519
+   "order": 1.999981315323519,
+   "ci95_halfwidth": 2.4401600901524393e-05,
+   "points": 5
   },
   {
    "case": "symmetric_top",
    "variant": "",
    "integrator": "RK4",
-   "order": 3.998911000801158
+   "order": 3.998911000801158,
+   "ci95_halfwidth": 0.0010266463416029443,
+   "points": 6
   },
   {
    "case": "pendulum_period",
    "variant": "",
    "integrator": "Euler",
    "order": 2.0000018096184635,
+   "ci95_halfwidth": 9.591002760961583e-05,
+   "points": 5,
    "theory": 2,
    "low": 1.7,
    "high": 2.3,
@@ -8701,6 +9154,8 @@
    "variant": "",
    "integrator": "implicit",
    "order": 2.0000018050035537,
+   "ci95_halfwidth": 9.589724788740595e-05,
+   "points": 5,
    "theory": 2,
    "low": 1.7,
    "high": 2.3,
@@ -8711,6 +9166,8 @@
    "variant": "",
    "integrator": "implicitfast",
    "order": 2.0000018096184635,
+   "ci95_halfwidth": 9.591002760961583e-05,
+   "points": 5,
    "theory": 2,
    "low": 1.7,
    "high": 2.3,
@@ -8721,22 +9178,24 @@
    "variant": "",
    "integrator": "RK4",
    "order": 5.603025076778549,
-   "theory": 4,
-   "low": 3.5,
-   "high": 5.7,
-   "within_band": true
+   "ci95_halfwidth": 0.4990898306606906,
+   "points": 4
   },
   {
    "case": "pendulum_period",
    "variant": "theta0=0.1",
    "integrator": "RK4",
-   "order": 3.995435512273773
+   "order": 3.995435512273773,
+   "ci95_halfwidth": 0.004130611234264717,
+   "points": 5
   },
   {
    "case": "pendulum_state",
    "variant": "",
    "integrator": "Euler",
    "order": 0.9978181823279672,
+   "ci95_halfwidth": 0.0015405875230139054,
+   "points": 5,
    "theory": 1,
    "low": 0.7,
    "high": 1.3,
@@ -8747,6 +9206,8 @@
    "variant": "",
    "integrator": "implicit",
    "order": 0.9978181823279672,
+   "ci95_halfwidth": 0.0015405875230139054,
+   "points": 5,
    "theory": 1,
    "low": 0.7,
    "high": 1.3,
@@ -8757,6 +9218,8 @@
    "variant": "",
    "integrator": "implicitfast",
    "order": 0.9978181823279672,
+   "ci95_halfwidth": 0.0015405875230139054,
+   "points": 5,
    "theory": 1,
    "low": 0.7,
    "high": 1.3,
@@ -8767,9 +9230,11 @@
    "variant": "",
    "integrator": "RK4",
    "order": 3.705284046295497,
+   "ci95_halfwidth": 0.1781413072945538,
+   "points": 7,
    "theory": 4,
    "low": 3.5,
-   "high": 5.7,
+   "high": 5.5,
    "within_band": true
   },
   {
@@ -8777,6 +9242,8 @@
    "variant": "",
    "integrator": "Euler",
    "order": 1.000932981133463,
+   "ci95_halfwidth": 0.0006615822817795949,
+   "points": 5,
    "theory": 1,
    "low": 0.7,
    "high": 1.3,
@@ -8787,6 +9254,8 @@
    "variant": "",
    "integrator": "implicit",
    "order": 1.000932981224694,
+   "ci95_halfwidth": 0.0006615821939164586,
+   "points": 5,
    "theory": 1,
    "low": 0.7,
    "high": 1.3,
@@ -8797,6 +9266,8 @@
    "variant": "",
    "integrator": "implicitfast",
    "order": 1.000932981133463,
+   "ci95_halfwidth": 0.0006615822817795949,
+   "points": 5,
    "theory": 1,
    "low": 0.7,
    "high": 1.3,
@@ -8807,9 +9278,11 @@
    "variant": "",
    "integrator": "RK4",
    "order": 4.962663275810577,
+   "ci95_halfwidth": 0.014294022276197811,
+   "points": 7,
    "theory": 4,
    "low": 3.5,
-   "high": 5.7,
+   "high": 5.5,
    "within_band": true
   },
   {
@@ -8817,6 +9290,8 @@
    "variant": "",
    "integrator": "Euler",
    "order": 1.0033948333833618,
+   "ci95_halfwidth": 0.002471962358625488,
+   "points": 5,
    "theory": 1,
    "low": 0.7,
    "high": 1.3,
@@ -8827,6 +9302,8 @@
    "variant": "",
    "integrator": "implicit",
    "order": 1.0022335526914372,
+   "ci95_halfwidth": 0.0015235535106675427,
+   "points": 5,
    "theory": 1,
    "low": 0.7,
    "high": 1.3,
@@ -8837,6 +9314,8 @@
    "variant": "",
    "integrator": "implicitfast",
    "order": 1.0033948333833618,
+   "ci95_halfwidth": 0.002471962358625488,
+   "points": 5,
    "theory": 1,
    "low": 0.7,
    "high": 1.3,
@@ -8847,40 +9326,68 @@
    "variant": "",
    "integrator": "RK4",
    "order": 4.829102211373313,
+   "ci95_halfwidth": 0.20068232905898606,
+   "points": 8,
    "theory": 4,
    "low": 3.5,
-   "high": 5.7,
+   "high": 5.5,
    "within_band": true
   },
   {
    "case": "double_pendulum_state",
    "variant": "T = 1 s",
    "integrator": "Euler",
-   "order": 0.9978516587224576
+   "order": 0.9978516587224576,
+   "ci95_halfwidth": 0.0015092483796636713,
+   "points": 5
   },
   {
    "case": "double_pendulum_state",
    "variant": "T = 1 s",
    "integrator": "implicit",
-   "order": 0.9932145522806597
+   "order": 0.9932145522806597,
+   "ci95_halfwidth": 0.004758544328194231,
+   "points": 5
   },
   {
    "case": "double_pendulum_state",
    "variant": "T = 1 s",
    "integrator": "implicitfast",
-   "order": 0.9978516587224576
+   "order": 0.9978516587224576,
+   "ci95_halfwidth": 0.0015092483796636713,
+   "points": 5
   },
   {
    "case": "double_pendulum_state",
    "variant": "T = 1 s",
    "integrator": "RK4",
-   "order": 3.8172125665657255
+   "order": 3.8172125665657255,
+   "ci95_halfwidth": 0.11040977660257804,
+   "points": 8
+  },
+  {
+   "case": "double_pendulum_state",
+   "variant": "T = 1.5 s",
+   "integrator": "RK4",
+   "order": 4.242626701899867,
+   "ci95_halfwidth": 0.1371978413987384,
+   "points": 5
+  },
+  {
+   "case": "double_pendulum_state",
+   "variant": "T = 2.5 s",
+   "integrator": "RK4",
+   "order": 4.793809904184184,
+   "ci95_halfwidth": 0.08338562076088217,
+   "points": 5
   },
   {
    "case": "double_pendulum_energy",
    "variant": "",
    "integrator": "Euler",
    "order": 1.0099102436547653,
+   "ci95_halfwidth": 0.007170126229916977,
+   "points": 5,
    "theory": 1,
    "low": 0.7,
    "high": 1.3,
@@ -8891,6 +9398,8 @@
    "variant": "",
    "integrator": "implicit",
    "order": 0.9943049801699538,
+   "ci95_halfwidth": 0.004037270338596334,
+   "points": 5,
    "theory": 1,
    "low": 0.7,
    "high": 1.3,
@@ -8901,6 +9410,8 @@
    "variant": "",
    "integrator": "implicitfast",
    "order": 1.0099102436547653,
+   "ci95_halfwidth": 0.007170126229916977,
+   "points": 5,
    "theory": 1,
    "low": 0.7,
    "high": 1.3,
@@ -8911,9 +9422,11 @@
    "variant": "",
    "integrator": "RK4",
    "order": 4.620456223197176,
+   "ci95_halfwidth": 0.21101716614138574,
+   "points": 8,
    "theory": 4,
    "low": 3.5,
-   "high": 5.7,
+   "high": 5.5,
    "within_band": true
   },
   {
@@ -8921,6 +9434,8 @@
    "variant": "",
    "integrator": "Euler",
    "order": 0.9873475447598592,
+   "ci95_halfwidth": 0.009049464446132242,
+   "points": 5,
    "theory": 1,
    "low": 0.7,
    "high": 1.3,
@@ -8931,6 +9446,8 @@
    "variant": "",
    "integrator": "implicit",
    "order": 0.9873475447598592,
+   "ci95_halfwidth": 0.009049464446132242,
+   "points": 5,
    "theory": 1,
    "low": 0.7,
    "high": 1.3,
@@ -8941,6 +9458,8 @@
    "variant": "",
    "integrator": "implicitfast",
    "order": 0.9873475447598592,
+   "ci95_halfwidth": 0.009049464446132242,
+   "points": 5,
    "theory": 1,
    "low": 0.7,
    "high": 1.3,
@@ -8951,40 +9470,52 @@
    "variant": "",
    "integrator": "RK4",
    "order": 4.038304849645159,
+   "ci95_halfwidth": 0.01423037663749579,
+   "points": 8,
    "theory": 4,
    "low": 3.5,
-   "high": 5.7,
+   "high": 5.5,
    "within_band": true
   },
   {
    "case": "spring_frequency",
    "variant": "c=0 (undamped)",
    "integrator": "Euler",
-   "order": 2.0000253938737362
+   "order": 2.0000253938737362,
+   "ci95_halfwidth": 0.00019316662995908464,
+   "points": 5
   },
   {
    "case": "spring_frequency",
    "variant": "c=0 (undamped)",
    "integrator": "implicit",
-   "order": 2.0000253938737362
+   "order": 2.0000253938737362,
+   "ci95_halfwidth": 0.00019316662995908464,
+   "points": 5
   },
   {
    "case": "spring_frequency",
    "variant": "c=0 (undamped)",
    "integrator": "implicitfast",
-   "order": 2.0000253938737362
+   "order": 2.0000253938737362,
+   "ci95_halfwidth": 0.00019316662995908464,
+   "points": 5
   },
   {
    "case": "spring_frequency",
    "variant": "c=0 (undamped)",
    "integrator": "RK4",
-   "order": 3.9871709933077
+   "order": 3.9871709933077,
+   "ci95_halfwidth": 0.010276665416771486,
+   "points": 8
   },
   {
    "case": "spring_decay",
    "variant": "",
    "integrator": "Euler",
    "order": 0.9984887341469356,
+   "ci95_halfwidth": 0.08655048217588038,
+   "points": 5,
    "theory": 1,
    "low": 0.7,
    "high": 1.3,
@@ -8995,6 +9526,8 @@
    "variant": "",
    "integrator": "implicit",
    "order": 0.9984887341466033,
+   "ci95_halfwidth": 0.08655048217593043,
+   "points": 5,
    "theory": 1,
    "low": 0.7,
    "high": 1.3,
@@ -9005,6 +9538,8 @@
    "variant": "",
    "integrator": "implicitfast",
    "order": 0.9984887341469356,
+   "ci95_halfwidth": 0.08655048217588038,
+   "points": 5,
    "theory": 1,
    "low": 0.7,
    "high": 1.3,
@@ -9015,244 +9550,324 @@
    "variant": "",
    "integrator": "RK4",
    "order": 3.7081157500043265,
+   "ci95_halfwidth": 0.2726956762760417,
+   "points": 9,
    "theory": 4,
    "low": 3.5,
-   "high": 5.7,
+   "high": 5.5,
    "within_band": true
   },
   {
    "case": "incline_threshold",
    "variant": "elliptic",
    "integrator": "Euler",
-   "order": -7.398606173728995e-16
+   "order": -7.398606173728995e-16,
+   "ci95_halfwidth": 4.6050632348861445e-14,
+   "points": 3
   },
   {
    "case": "incline_threshold",
    "variant": "elliptic",
    "integrator": "implicit",
-   "order": -7.398606173728995e-16
+   "order": -7.398606173728995e-16,
+   "ci95_halfwidth": 4.6050632348861445e-14,
+   "points": 3
   },
   {
    "case": "incline_threshold",
    "variant": "elliptic",
    "integrator": "implicitfast",
-   "order": -7.398606173728995e-16
+   "order": -7.398606173728995e-16,
+   "ci95_halfwidth": 4.6050632348861445e-14,
+   "points": 3
   },
   {
    "case": "incline_threshold",
    "variant": "elliptic",
    "integrator": "RK4",
-   "order": -7.398606173728995e-16
+   "order": -7.398606173728995e-16,
+   "ci95_halfwidth": 4.6050632348861445e-14,
+   "points": 3
   },
   {
    "case": "incline_acceleration",
    "variant": "elliptic",
    "integrator": "Euler",
-   "order": -0.47433485898825334
+   "order": -0.47433485898825334,
+   "ci95_halfwidth": 6.034237012822554,
+   "points": 3
   },
   {
    "case": "incline_acceleration",
    "variant": "elliptic",
    "integrator": "implicit",
-   "order": -0.47433485898824473
+   "order": -0.47433485898824473,
+   "ci95_halfwidth": 6.034237012822577,
+   "points": 3
   },
   {
    "case": "incline_acceleration",
    "variant": "elliptic",
    "integrator": "implicitfast",
-   "order": -0.47433485898824473
+   "order": -0.47433485898824473,
+   "ci95_halfwidth": 6.034237012822577,
+   "points": 3
   },
   {
    "case": "incline_acceleration",
    "variant": "elliptic",
    "integrator": "RK4",
-   "order": 0.28534029935759864
+   "order": 0.28534029935759864,
+   "ci95_halfwidth": 5.874043391087356,
+   "points": 3
   },
   {
    "case": "incline_creep",
    "variant": "elliptic",
    "integrator": "Euler",
-   "order": 0.6542411441669037
+   "order": 0.6542411441669037,
+   "ci95_halfwidth": 15.14609093133385,
+   "points": 3
   },
   {
    "case": "incline_creep",
    "variant": "elliptic",
    "integrator": "implicit",
-   "order": -0.5452652593206437
+   "order": -0.5452652593206437,
+   "ci95_halfwidth": 4.613954346819707,
+   "points": 3
   },
   {
    "case": "incline_creep",
    "variant": "elliptic",
    "integrator": "implicitfast",
-   "order": -0.5452652593206437
+   "order": -0.5452652593206437,
+   "ci95_halfwidth": 4.613954346819707,
+   "points": 3
   },
   {
    "case": "incline_creep",
    "variant": "elliptic",
    "integrator": "RK4",
-   "order": -0.2072752196810488
+   "order": -0.2072752196810488,
+   "ci95_halfwidth": 9.720645953873431,
+   "points": 3
   },
   {
    "case": "sliding_stop",
    "variant": "elliptic",
    "integrator": "Euler",
-   "order": 1.3033553015540065
+   "order": 1.3033553015540065,
+   "ci95_halfwidth": 0.9071344537323663,
+   "points": 3
   },
   {
    "case": "sliding_stop",
    "variant": "elliptic",
    "integrator": "implicit",
-   "order": 1.3033495141122675
+   "order": 1.3033495141122675,
+   "ci95_halfwidth": 0.9071002292530657,
+   "points": 3
   },
   {
    "case": "sliding_stop",
    "variant": "elliptic",
    "integrator": "implicitfast",
-   "order": 1.3033495141014917
+   "order": 1.3033495141014917,
+   "ci95_halfwidth": 0.9071002291740019,
+   "points": 3
   },
   {
    "case": "sliding_stop",
    "variant": "elliptic",
    "integrator": "RK4",
-   "order": 0.013957128070460817
+   "order": 0.013957128070460817,
+   "ci95_halfwidth": 0.13815344317578387,
+   "points": 3
   },
   {
    "case": "rolling",
    "variant": "elliptic",
    "integrator": "Euler",
-   "order": 3.497149194714218e-09
+   "order": 3.497149194714218e-09,
+   "ci95_halfwidth": 4.8056268591966356e-08,
+   "points": 3
   },
   {
    "case": "rolling",
    "variant": "elliptic",
    "integrator": "implicit",
-   "order": 3.40625922671035e-08
+   "order": 3.40625922671035e-08,
+   "ci95_halfwidth": 6.250398602034585e-07,
+   "points": 3
   },
   {
    "case": "rolling",
    "variant": "elliptic",
    "integrator": "implicitfast",
-   "order": 3.40625922671035e-08
+   "order": 3.40625922671035e-08,
+   "ci95_halfwidth": 6.250398602034585e-07,
+   "points": 3
   },
   {
    "case": "rolling",
    "variant": "elliptic",
    "integrator": "RK4",
-   "order": 1.8888680774142843e-09
+   "order": 1.8888680774142843e-09,
+   "ci95_halfwidth": 6.033400702929833e-08,
+   "points": 3
   },
   {
    "case": "bounce",
    "variant": "K=1e4, zeta=0.1",
    "integrator": "Euler",
-   "order": 0.3154967746693081
+   "order": 0.3154967746693081,
+   "ci95_halfwidth": 0.860609590785784,
+   "points": 5
   },
   {
    "case": "bounce",
    "variant": "K=1e4, zeta=0.1",
    "integrator": "implicit",
-   "order": 0.31549677466932385
+   "order": 0.31549677466932385,
+   "ci95_halfwidth": 0.8606095907857971,
+   "points": 5
   },
   {
    "case": "bounce",
    "variant": "K=1e4, zeta=0.1",
    "integrator": "implicitfast",
-   "order": 0.31549677466932385
+   "order": 0.31549677466932385,
+   "ci95_halfwidth": 0.8606095907857971,
+   "points": 5
   },
   {
    "case": "bounce",
    "variant": "K=1e4, zeta=0.1",
    "integrator": "RK4",
-   "order": 1.565984903515825
+   "order": 1.565984903515825,
+   "ci95_halfwidth": 1.1683293718769776,
+   "points": 5
   },
   {
    "case": "bounce",
    "variant": "K=1e6, zeta=0.1",
    "integrator": "implicitfast",
-   "order": 3.006075443190549
+   "order": 3.006075443190549,
+   "ci95_halfwidth": 0.9464300745849961,
+   "points": 5
   },
   {
    "case": "rest_penetration",
    "variant": "solref=(0.02, 1)",
    "integrator": "Euler",
-   "order": -0.13964556119467736
+   "order": -0.13964556119467736,
+   "ci95_halfwidth": 1.2480536111445653,
+   "points": 5
   },
   {
    "case": "rest_penetration",
    "variant": "solref=(0.02, 1)",
    "integrator": "implicit",
-   "order": -0.9433439274323888
+   "order": -0.9433439274323888,
+   "ci95_halfwidth": 2.1341957826390034,
+   "points": 5
   },
   {
    "case": "rest_penetration",
    "variant": "solref=(0.02, 1)",
    "integrator": "implicitfast",
-   "order": -0.9433439274323888
+   "order": -0.9433439274323888,
+   "ci95_halfwidth": 2.1341957826390034,
+   "points": 5
   },
   {
    "case": "rest_penetration",
    "variant": "solref=(0.02, 1)",
    "integrator": "RK4",
-   "order": 0.10958380614756319
+   "order": 0.10958380614756319,
+   "ci95_halfwidth": 1.1210704580788948,
+   "points": 5
   },
   {
    "case": "collision_velocity",
    "variant": "elliptic",
    "integrator": "Euler",
-   "order": 1.9698884837292523
+   "order": 1.9698884837292523,
+   "ci95_halfwidth": 0.36896436259030885,
+   "points": 5
   },
   {
    "case": "collision_velocity",
    "variant": "elliptic",
    "integrator": "implicit",
-   "order": 1.9698884837433974
+   "order": 1.9698884837433974,
+   "ci95_halfwidth": 0.3689643626542327,
+   "points": 5
   },
   {
    "case": "collision_velocity",
    "variant": "elliptic",
    "integrator": "implicitfast",
-   "order": 1.9698884837433837
+   "order": 1.9698884837433837,
+   "ci95_halfwidth": 0.3689643626542064,
+   "points": 5
   },
   {
    "case": "collision_velocity",
    "variant": "elliptic",
    "integrator": "RK4",
-   "order": 2.7305878244108945
+   "order": 2.7305878244108945,
+   "ci95_halfwidth": 1.9927090165271726,
+   "points": 5
   },
   {
    "case": "collision_momentum",
    "variant": "elliptic",
    "integrator": "Euler",
-   "order": null
+   "order": null,
+   "ci95_halfwidth": null,
+   "points": 0
   },
   {
    "case": "collision_momentum",
    "variant": "elliptic",
    "integrator": "implicit",
-   "order": null
+   "order": null,
+   "ci95_halfwidth": null,
+   "points": 0
   },
   {
    "case": "collision_momentum",
    "variant": "elliptic",
    "integrator": "implicitfast",
-   "order": null
+   "order": null,
+   "ci95_halfwidth": null,
+   "points": 0
   },
   {
    "case": "collision_momentum",
    "variant": "elliptic",
    "integrator": "RK4",
-   "order": null
+   "order": null,
+   "ci95_halfwidth": null,
+   "points": 0
   },
   {
    "case": "stack",
    "variant": "Newton",
    "integrator": "implicitfast",
-   "order": 0.10780649050004652
+   "order": 0.10780649050004652,
+   "ci95_halfwidth": 0.6559515832965446,
+   "points": 5
   },
   {
    "case": "stack",
    "variant": "Newton",
    "integrator": "Euler",
-   "order": 0.29341768922435635
+   "order": 0.29341768922435635,
+   "ci95_halfwidth": 0.8313712531041584,
+   "points": 5
   }
  ]
 }

@@ -101,6 +101,25 @@ def test_double_pendulum_reduces_to_single():
     assert th == pytest.approx(an.pendulum_angle(5.0, 1.01, 9.81, 2.0), abs=1e-9)
 
 
+def test_symplectic_euler_holds_energy_where_velocity_form_drifts():
+    """D6: the canonical (momentum-form) symplectic Euler keeps the energy of the double pendulum
+    bounded; the velocity-form update that MuJoCo documents does not. No simulator involved."""
+    y0 = np.array([[1.0, 1.5, 0.0, 0.0], [0.3, -0.4, 0.0, 0.0], [1.4, -0.9, 0.0, 0.0]]).T
+    # the two updates agree to O(h^2) in one step
+    assert np.abs(DP.symplectic_euler_step(y0, 1e-3) - DP.first_order_step(y0[:, 0], 1e-3)[:, None])[:, 0].max() < 1e-5
+    rel = lambda y: (DP.energy(y) + DP.G1 + DP.G2) / (DP.energy(y0) + DP.G1 + DP.G2)
+    y, worst = y0.copy(), 0.0
+    for k in range(60000):
+        y = DP.symplectic_euler_step(y, 1e-3)
+        if k % 100 == 0:
+            worst = max(worst, np.abs(rel(y) - 1).max())
+    assert worst < 0.03  # measured 0.009; the excursion is O(h), not round-off
+    v = y0[:, 0].copy()
+    for _ in range(60000):
+        v = DP.first_order_step(v, 1e-3)
+    assert abs(rel(v[:, None])[0] - 1) > 0.1  # measured 0.36 lost; chaotic, so only the size is asserted
+
+
 def test_slip_threshold():
     mu = 0.5
     th = an.slip_threshold_angle(mu, 1e-3)
@@ -150,6 +169,24 @@ def test_sliding_normal_force_matches_contact_qp(v_t, impratio):
     f = _contact_force(m, mu, d, tc, impratio, [-G, 0.0], v_t, (1 - d) * G * tc * tc)
     assert f[0] == pytest.approx(an.sliding_normal_force(m, mu, d, 2 / tc, v_t, impratio), rel=1e-6)
     assert abs(f[1]) == pytest.approx(mu * f[0], rel=1e-6)
+
+
+def test_sliding_liftoff_speeds_match_contact_qp():
+    m, mu, d, tc = 1.0, 0.5, 0.9, 0.02
+    for impratio in (1.0, 10.0):
+        v_weight, v_loss = an.sliding_liftoff_speeds(mu, d, tc, impratio)
+        rest = (1 - d) * G * tc * tc
+        f = lambda v, depth: _contact_force(m, mu, d, tc, impratio, [-G, 0.0], v, depth)
+        fn = lambda v, depth: f(v, depth)[0]
+        # first speed: below it the force is inside the cone (friction proportional to speed,
+        # normal force equal to the weight); above it the force is on the cone and exceeds the weight
+        below, above = f(0.98 * v_weight, rest), f(1.02 * v_weight, rest)
+        assert below[0] == pytest.approx(m * G, rel=1e-6)
+        assert abs(below[1]) == pytest.approx(0.98 * mu * m * G, rel=1e-5)
+        assert above[0] > m * G * 1.001 and abs(above[1]) == pytest.approx(mu * above[0], rel=1e-5)
+        # second speed: the depth at which the force equals the weight shrinks to zero
+        assert brentq(lambda v: fn(v, 0.0) - m * G, 0.2 * v_loss, 5 * v_loss) == pytest.approx(v_loss, rel=1e-5)
+        assert fn(1.2 * v_loss, 0.0) > m * G  # above it, even a grazing contact pushes the body out
 
 
 def test_rolling_acceleration():
@@ -255,6 +292,15 @@ def test_benettin_on_known_system():
     lam = 0.7  # linear system y' = lam y about the origin: separations grow as exp(lam t)
     out = chaos._benettin(lambda y: y * np.exp(lam * chaos.TAU), np.zeros((2, 4)))
     assert out == pytest.approx([lam, lam], rel=1e-6)
+
+
+def test_fit_order_interval():
+    h = np.array([4e-2, 2e-2, 1e-2, 5e-3])
+    slope, half, n = fit_order(h, 3 * h**4, interval=True)
+    assert slope == pytest.approx(4.0) and half < 1e-9 and n == 4
+    # two terms of opposite sign that cancel inside the range: a wide interval flags a slope that is not an order
+    slope, half, n = fit_order(h, np.abs(0.35 * h**4 - 70 * h**5), interval=True)
+    assert half > 0.3
 
 
 def test_fit_order_and_relative_error():

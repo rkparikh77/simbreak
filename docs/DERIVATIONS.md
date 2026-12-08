@@ -229,11 +229,37 @@ $AD - C^2\cos^2\Delta > 0$).
 Runge-Kutta solve (DOP853, relative tolerance $10^{-13}$) of these equations, which is independent
 of MuJoCo. It is a numerical reference, and the report labels it so.
 
-**Integrators.** The right-hand sides contain the velocity-quadratic (Coriolis and centrifugal)
-terms $\pm C\sin\Delta\,\dot\theta^2$. Semi-implicit Euler is no longer symplectic for such a
-system (the Hamiltonian is not separable), so nothing protects the energy from secular drift.
+**Integrators: velocity form and momentum form of semi-implicit Euler.** MuJoCo's Euler update
+(documentation, Computation > Numerical integration, the "semi-implicit Euler" equation) is
+semi-implicit in the generalised *velocity*:
 
-*Tests: `test_double_pendulum_energy_conserved`, `test_double_pendulum_small_angle_modes`.*
+$$v^+ = v + h\,a(q, v), \qquad q^+ = q + h\,v^+ .$$
+
+The symplectic Euler method of geometric integration is semi-implicit in the canonical *momentum*
+$p = M(q)\,v$. With $H(q, p) = \tfrac12 p^\top M(q)^{-1} p + V(q)$:
+
+$$p^+ = p - h\,\frac{\partial H}{\partial q}(q, p^+), \qquad q^+ = q + h\,M(q)^{-1} p^+ .$$
+
+When $M$ is constant (the single hinge of D5, a point mass, a slide joint) the two are the same
+map. Here $M = \begin{pmatrix} A & C\cos\Delta\\ C\cos\Delta & D\end{pmatrix}$ depends on the
+configuration, the two maps differ at $O(h^2)$ per step, and the velocity form is not symplectic,
+so nothing bounds its energy error over long times. For the momentum form, using
+$\partial_\Delta\left(\tfrac12 p^\top M^{-1} p\right) = -\tfrac12 v^\top(\partial_\Delta M)\,v
+= C\sin\Delta\,v_1 v_2$ with $v = M^{-1}p$:
+
+$$\frac{\partial H}{\partial\theta_1} = C\sin\Delta\,v_1 v_2 + G_1\sin\theta_1, \qquad
+\frac{\partial H}{\partial\theta_2} = -C\sin\Delta\,v_1 v_2 + G_2\sin\theta_2 ,$$
+
+and the first equation is solved for $p^+$ by fixed-point iteration
+(`DoublePendulum.symplectic_euler_step`). This is not a MuJoCo integrator. It is used once, as a
+control: at the same timestep it keeps the energy of this system bounded where the velocity form
+does not (numbers in NOTE.md, section 3.2), which locates the long-run energy change in the
+documented choice of update and not in its implementation. Semi-implicit Euler in velocities is a
+standard and deliberate choice for a simulator: it is explicit, needs no momentum bookkeeping and
+no iteration, and works unchanged with constraints and actuators.
+
+*Tests: `test_double_pendulum_energy_conserved`, `test_double_pendulum_small_angle_modes`,
+`test_symplectic_euler_holds_energy_where_velocity_form_drifts`.*
 
 ## D7. Coulomb friction on an incline; the pyramidal cone
 
@@ -312,7 +338,9 @@ $$v_t = \frac{R_t\, m g\sin\theta}{b}
 
 A stuck contact therefore slides at a constant small speed, proportional to the load and to
 $t_c$, and inversely proportional to `impratio`. Rigid Coulomb friction gives $0$. This is
-documented behaviour (Overview > Softness and slip; Modeling > Preventing slip).
+documented behaviour (Overview > Softness and slip; Modeling > Solver parameters > Friction;
+Modeling > Preventing slip, "Slow slippage", which says that a persistent tangential load gives a
+steady slip velocity in the elliptic model and that this is expected).
 
 **On the cone.** When the block slides, the minimiser lies on the cone surface. On level ground
 with sliding velocity $v_t > 0$ along a tangent axis, symmetry puts the force on the ray
@@ -344,16 +372,47 @@ still equal the weight (the body does not leave on average), and $f_t = \mu f_n$
 instant, so the time-averaged friction is still $\mu m g$: stopping distances and long-window
 accelerations follow Coulomb's law, but short-window ones do not.
 
-That the formula is only valid on the cone shows in its $v_t \to 0$ limit, $m g / (1 + \mu^2 (\ldots))
-< m g$: at small speeds the solution is in the cone interior instead (the creep regime above).
+**Where the cone is reached, and where contact is lost.** Write $c = d + \frac{1-d}{\iota}$.
+Inside the cone the tangential row is unconstrained. At the resting depth on level ground
+($a_{0,t} = 0$) it reads $\left(\tfrac1m + R_t\right) f_t = -b\,v_t$, so
+
+$$|f_t| = \frac{m B\,v_t}{c}, \qquad f_n = m g :$$
+
+friction proportional to speed, not to load. It reaches the cone, $|f_t| = \mu m g$, at
+
+$$\boxed{v_1 = \frac{\mu g\,c}{B} = \tfrac12\,\mu g\,c\,t_c}$$
+
+At $v_1$ the on-cone formula above also gives $f_n = m g$, so the two regimes join continuously
+(the on-cone formula is not valid below $v_1$, which is why its $v_t \to 0$ limit is below the
+weight). Above $v_1$ the normal force at the resting depth exceeds the weight and the body rises.
+It can settle at a shallower depth $|r|$ if the on-cone force there equals the weight. With
+$a_{\text{ref},n} - a_{0,n} = K|r|/d + g$ in the general expression for $f_n$:
+
+$$m\,\frac{K|r| + d\,g + \mu B\,v_t}{1 + \mu^2 c} = m g
+\quad\Rightarrow\quad K|r| = g\,(1 - d + \mu^2 c) - \mu B\,v_t ,$$
+
+which has a solution $|r| \ge 0$ only for
+
+$$\boxed{v_t \le v_2 = \frac{g\,(1 - d + \mu^2 c)}{\mu B} = \frac{g\,(1 - d + \mu^2 c)\,t_c}{2\mu}}$$
+
+Above $v_2$ no steady sliding contact exists for this model: the body leaves the surface, falls
+back and is pushed out again. For $\mu = 0.5$, $d = 0.9$, $t_c = 0.02$ s, $\iota = 1$:
+$v_1 = 0.049$ m/s and $v_2 = 0.069$ m/s. Both scale with $t_c$, so a softer contact (larger
+$t_c$) slides smoothly up to a higher speed. Case `sliding_contact_loss` drags the body at a fixed
+speed and finds no loss of contact at $0.5\,v_2$ and $0.9\,v_2$ and loss of contact at
+$1.5\,v_2$ and above. The derivation is for one contact with the elliptic cone and constant
+impedance; that the same behaviour appears for a box on four contacts, the pyramidal cone, the
+default `solimp` and with `noslip` iterations is measured, not derived (case
+`incline_acceleration`, variants).
 
 The convex contact model's coupling of sliding to normal motion is documented in general terms
 (MuJoCo documentation, Computation > Soft contact model > Physical realism and soft contacts,
 which notes that complementarity can be violated and that starting to slip requires some normal
 motion). The formula above quantifies it for one contact.
 
-*Tests: `test_creep_matches_contact_qp`, `test_sliding_normal_force_matches_contact_qp` (both
-solve (8.1) numerically for a point mass and compare).*
+*Tests: `test_creep_matches_contact_qp`, `test_sliding_normal_force_matches_contact_qp`,
+`test_sliding_liftoff_speeds_match_contact_qp` (all solve (8.1) numerically for a point mass and
+compare).*
 
 ## D9. Rolling without slipping
 
@@ -570,10 +629,25 @@ time. The phase is $\arg R(iy) = y - y^5/120 + \dots$, a relative frequency erro
 $(h\omega)^4/120$: fourth order. So for a linear oscillator the energy converges at order 5 and
 the frequency at order 4. This is derived for the linear case only. The measured pendulum energy
 order (4.96) and small-amplitude period order (4.00 at 0.1 rad, with the error at $h = 40$ ms
-within 2% of $(h\omega_0)^4/120$) agree with it. At an amplitude of 2 rad the measured period
-order over the swept steps is higher (5.60), which is *not derived here*; it is consistent with the period error
-there being dominated by the order-5 amplitude decay, since the period of a pendulum depends
-strongly on amplitude near the top, but that explanation was not tested.
+within 2% of $(h\omega_0)^4/120$) agree with it.
+
+**The RK4 period slope at 2 rad is not an order.** A fit over the swept steps gives 5.6 there.
+The signed error explains it. A nonlinear pendulum's period grows with amplitude, so the two
+effects above pull the measured mean period in opposite directions: the phase error makes each
+swing too slow, a relative error $+a\,h^4$ that does not depend on the record length, and the
+amplitude decay ($\propto h^5$ per unit time) makes later swings smaller and therefore faster, a
+relative error $-b\,h^5$ that grows with the record length. At 0.1 rad the period barely depends
+on amplitude and only the first term is visible. At 2 rad, over the 40 s record, the measured
+signed errors are $-6.4\times10^{-6}$, $-1.7\times10^{-7}$, $-3.6\times10^{-9}$,
+$-5.1\times10^{-12}$ and $+6.6\times10^{-12}$ at $h = 40, 20, 10, 5, 2.5$ ms: they fit
+$a h^4 - b h^5$ with $a = 0.35\ \mathrm{s^{-4}}$, $b = 71\ \mathrm{s^{-5}}$ at all five steps,
+and change sign near $h = a/b \approx 5$ ms. The first swing alone is too slow and the last
+swing too fast at every step from 20 ms down. So the slope of $\log|\text{error}|$ between 40 and
+5 ms is the $h^5$ term running into a cancellation, the asymptotic order as $h \to 0$ is 4, and
+the number 5.6 should not be quoted as an order. For this reason the RK4 period at 2 rad is
+reported but not scored against an order band; the 0.1 rad variant is scored against the
+predeclared band (3.5 to 4.5). The coefficients $a$ and $b$ are fitted, not derived.
+(`test_rk4_pendulum_period_small_amplitude_order_and_large_amplitude_sign_change`.)
 
 **Bias of the measurement.** The suite calls a run unstable when $|x|$ exceeds 10 times its
 initial value within 5000 steps. For undamped symplectic Euler the map conserves

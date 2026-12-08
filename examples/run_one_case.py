@@ -13,4 +13,5 @@ for r in rows:
               f"measured {r['measured']:.12f}   analytic {r['analytic']:.12f}   error {r['error']:.2e}")
 for o in measured_orders(rows):
     if o["order"] is not None:
-        print(f"  measured order, {o['integrator']}: {o['order']:.2f}")
+        print(f"  fitted slope, {o['integrator']}{' (' + o['variant'] + ')' if o['variant'] else ''}: "
+              f"{o['order']:.2f} +/- {o['ci95_halfwidth']:.2f} over {o['points']} points")

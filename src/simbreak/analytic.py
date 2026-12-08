@@ -78,7 +78,7 @@ class DoublePendulum:
 
     def first_order_step(self, y, h, implicit=False):
         """One step of the first-order updates as MuJoCo documents them (Computation > Numerical
-        integration, eq. 3 and 6): v+ = v + h (M + h D)^-1 M a, q+ = q + h v+, with D = 0 for
+        integration, the implicit-in-velocity update): v+ = v + h (M + h D)^-1 M a, q+ = q + h v+, with D = 0 for
         semi-implicit Euler and D = d(Coriolis force)/dv for implicit-in-velocity."""
         th1, th2, w1, w2 = y
         s, c = np.sin(th1 - th2), np.cos(th1 - th2)
@@ -86,6 +86,27 @@ class DoublePendulum:
         D = np.array([[0, 2 * self.C * s * w2], [-2 * self.C * s * w1, 0]]) if implicit else 0.0
         v = np.array([w1, w2]) + h * np.linalg.solve(M + h * D, M @ self.rhs(0, y)[2:])
         return np.array([th1 + h * v[0], th2 + h * v[1], v[0], v[1]])
+
+    def symplectic_euler_step(self, y, h):
+        """One step of symplectic Euler in canonical momenta p = M(q) v (D6):
+        p+ = p - h dH/dq(q, p+), q+ = q + h M(q)^-1 p+. It differs from the velocity-form update
+        above whenever M depends on q. y = (th1, th2, w1, w2), any trailing batch shape."""
+        th1, th2, w1, w2 = y
+        s, c = np.sin(th1 - th2), np.cos(th1 - th2)
+        det = self.A * self.D - (self.C * c) ** 2
+        vel = lambda p1, p2: ((self.D * p1 - self.C * c * p2) / det, (self.A * p2 - self.C * c * p1) / det)
+        p1, p2 = self.A * w1 + self.C * c * w2, self.C * c * w1 + self.D * w2
+        n1, n2 = p1, p2
+        for _ in range(50):  # fixed point for p+; dH/dth1 = C s v1 v2 + G1 sin th1, v = M^-1 p+
+            v1, v2 = vel(n1, n2)
+            n1, n2 = p1 - h * (self.C * s * v1 * v2 + self.G1 * np.sin(th1)), \
+                p2 - h * (-self.C * s * v1 * v2 + self.G2 * np.sin(th2))
+        v1, v2 = vel(n1, n2)
+        th1, th2 = th1 + h * v1, th2 + h * v2
+        c = np.cos(th1 - th2)
+        det = self.A * self.D - (self.C * c) ** 2
+        return np.array([th1, th2, (self.D * n1 - self.C * c * n2) / det,
+                         (self.A * n2 - self.C * c * n1) / det])
 
     def rk4_step(self, y, h):
         k1 = self.rhs(0, y)
@@ -124,6 +145,16 @@ def sliding_normal_force(m, mu, d, B, v_t, impratio=1.0, g=G):
     """D8. Normal force on a point contact sliding at speed v_t on a level plane at its resting
     depth, elliptic cone, constant impedance d, friction damping B = 2 / timeconst."""
     return m * (g + mu * B * v_t) / (1 + mu * mu * (d + (1 - d) / impratio))
+
+
+def sliding_liftoff_speeds(mu, d, timeconst, impratio=1.0, g=G):
+    """D8. Sliding speeds of a point contact on a level plane (elliptic cone, constant impedance):
+    below the first the force is inside the cone (friction proportional to speed, normal force
+    equal to the weight); above it the force is on the cone and the normal force at the resting
+    depth exceeds the weight; above the second no depth gives a steady contact, so the body leaves
+    the surface."""
+    c = d + (1 - d) / impratio
+    return mu * g * c * timeconst / 2, g * (1 - d + mu * mu * c) * timeconst / (2 * mu)
 
 
 def rolling_acceleration(theta, beta, g=G):

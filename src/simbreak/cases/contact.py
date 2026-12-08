@@ -48,29 +48,44 @@ FRICTION_VARIANTS = [
 
 @lru_cache(maxsize=None)
 def _block(s, theta):
-    """Tangential speed (down the slope) at 0.5 s and 1.0 s, and the largest height above the
-    surface reached in between (0 for a body that stays in contact)."""
-    m, d = load("point_contact.xml", s)
+    """A body on an incline, from rest. Returns the tangential speed (down the slope) at 0.5 s and
+    1.0 s, the largest height above the starting height reached in between (0 for a body that
+    stays in contact), the least-squares slope of speed against time over the same window, and the
+    fraction of those steps that begin with no contact at all. The body is the point contact
+    unless the setting has box=True (box.xml: a free box on four contact points)."""
+    box = bool(s.get("box"))
+    m, d = load("box.xml" if box else "point_contact.xml", s)
+    if box:
+        m.geom_friction[:, 0] = MU
     tilt_gravity(m, theta, s.get("direction", 0.0))
-    # start at the resting depth so the normal direction has no transient
-    d.qpos[2] = -an.rest_penetration(m.geom_solref[1], m.geom_solimp[1], s.timestep, G * np.cos(theta))
+    if not box:  # start at the resting depth so the normal direction has no transient
+        d.qpos[2] = -an.rest_penetration(m.geom_solref[1], m.geom_solimp[1], s.timestep, G * np.cos(theta))
+    z0 = d.qpos[2] if box else 0.0
     phi = np.radians(s.get("direction", 0.0))
     down = np.array([np.cos(phi), np.sin(phi)])
     steps(m, d, 0.5)
-    v1, hop = float(d.qvel[:2] @ down), 0.0
-    for _ in range(int(round(0.5 / s.timestep))):
+    n = int(round(0.5 / s.timestep))
+    v, hop, air = np.empty(n + 1), 0.0, 0
+    for k in range(n):
+        v[k] = d.qvel[:2] @ down
+        air += d.ncon == 0
         mujoco.mj_step(m, d)
-        hop = max(hop, d.qpos[2])
-    return v1, float(d.qvel[:2] @ down), float(hop)
+        hop = max(hop, d.qpos[2] - z0)
+    v[n] = d.qvel[:2] @ down
+    fit = np.polyfit(np.arange(n + 1) * s.timestep, v, 1)[0]
+    return float(v[0]), float(v[n]), float(hop), float(fit), air / n
 
 
 def _accel(s, theta):
-    v1, v2, _ = _block(s, theta)
+    v1, v2 = _block(s, theta)[:2]
     return (v2 - v1) / 0.5
 
 
 def _slide(s):
-    return _accel(s, TH_SLIDE), {"max_height_above_surface_m": _block(s, TH_SLIDE)[2]}
+    _, _, hop, fit, air = _block(s, TH_SLIDE)
+    return _accel(s, TH_SLIDE), {"max_height_above_surface_m": hop, "least_squares_acceleration": fit,
+                                 "least_squares_error": float(abs(fit / an.sliding_acceleration(TH_SLIDE, _mu_eff(s)) - 1)),
+                                 "fraction_of_steps_without_contact": air}
 
 
 def _mu_eff(s):
@@ -90,7 +105,7 @@ TH_SLIDE, TH_CREEP = np.radians(35.0), np.radians(10.0)
 
 
 def _creep(s):
-    v1, v2, _ = _block(s, TH_CREEP)
+    v1, v2 = _block(s, TH_CREEP)[:2]
     return v2, {"speed_at_0.5s": v1}
 
 
@@ -108,6 +123,36 @@ CREEP_VARIANTS = [
     S("pyramidal, impratio=10", cone="pyramidal", impratio=10.0),
     S("pyramidal, impratio=100", cone="pyramidal", impratio=100.0),
 ]
+
+# Does the hopping of a sliding contact depend on the test body or on the settings? (added in review)
+SLIDE_VARIANTS = [
+    S("elliptic, noslip=10", noslip=10),
+    S("elliptic, solref=(0.1, 1)", solref=(0.1, 1.0)),
+    S("pyramidal, default solimp", cone="pyramidal", solimp=DEFAULT_SOLIMP),
+    S("box, elliptic", box=True),
+    S("box, pyramidal", box=True, cone="pyramidal"),
+    S("box, pyramidal, default solimp", box=True, cone="pyramidal", solimp=DEFAULT_SOLIMP),
+    S("box, pyramidal, noslip=10", box=True, cone="pyramidal", noslip=10),
+    S("box, elliptic, solref=(0.1, 1)", box=True, solref=(0.1, 1.0)),
+]
+
+
+@lru_cache(maxsize=None)
+def _driven_slide(s):
+    """The point contact dragged over a level plane at a fixed speed for 1 s (the tangential
+    velocity is reset every step): fraction of steps that begin with no contact."""
+    m, d = load("point_contact.xml", s)
+    d.qpos[2] = -an.rest_penetration(SOLREF, SOLIMP, s.timestep)
+    air, n = 0, int(round(1.0 / s.timestep))
+    for _ in range(n):
+        d.qvel[0] = s.get("speed")
+        mujoco.mj_forward(m, d)  # so that ncon belongs to this state
+        air += d.ncon == 0
+        mujoco.mj_step(m, d)
+    return air / n, {"speed_over_contact_loss_speed": s.get("speed") / V_LOSS}
+
+
+V_ABOVE_WEIGHT, V_LOSS = an.sliding_liftoff_speeds(MU, D, SOLREF[0])  # 0.049 and 0.069 m/s
 
 # --- sliding: normal force and stopping distance (added after the first results, see NOTE) ------
 def _sliding_force(s):
@@ -273,7 +318,7 @@ CASES = [
          by_design=DOC_CONE),
     Case("incline_acceleration", "Block on an incline: sliding acceleration",
          "acceleration at 35 degrees [m/s^2]", "point_contact.xml", "D7", REC,
-         _sweep("elliptic") + FRICTION_VARIANTS,
+         _sweep("elliptic") + FRICTION_VARIANTS + SLIDE_VARIANTS,
          lambda s: an.sliding_acceleration(TH_SLIDE, _mu_eff(s)),
          {MJ: _slide}, 1e-2, by_design=DOC_CONE),
     Case("incline_creep", "Block on an incline: creep below the threshold",
@@ -287,6 +332,14 @@ CASES = [
          [S(f"{v:g} m/s", i, 1e-3, speed=v) for v in (0.1, 1.0) for i in INTEGRATORS]
          + [S("1 m/s, impratio=10", speed=1.0, impratio=10.0)],
          _sliding_force_analytic, {MJ: _sliding_force}, 1e-6,
+         by_design="Computation > Soft contact model > Physical realism and soft contacts"),
+    Case("sliding_contact_loss", "Sliding block: speed above which contact is lost (report only)",
+         "fraction of steps without contact when dragged over a level plane at a fixed speed; "
+         "D8 predicts 0 below 0.069 m/s and more than 0 above", "point_contact.xml", "D8",
+         S("1 m/s", speed=1.0),
+         [S(f"{f:g} x contact-loss speed", speed=f * V_LOSS) for f in (0.5, 0.9, 1.5, 3.0)]
+         + [S("1 m/s", speed=1.0)],
+         lambda s: None, {MJ: _driven_slide}, None,
          by_design="Computation > Soft contact model > Physical realism and soft contacts"),
     Case("sliding_stop", "Sliding box: stopping distance",
          "distance a box launched at 2 m/s slides before stopping, mu = 0.5 [m]", "box.xml", "D7",

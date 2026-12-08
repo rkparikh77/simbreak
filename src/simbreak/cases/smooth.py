@@ -15,13 +15,14 @@ from ..case import EULER_FAMILY, INTEGRATORS, RK4_COARSE, Case, Setting, grid
 from ..mj import load, record, sample_every, up_crossings
 
 REC = Setting("RK4", 1e-3)
-# Order bands. The RK4 band was predeclared as 3.5 to 4.5 and widened to 5.7 after the first
-# results: order 4 is a lower bound, and several quantities converged faster over the swept steps
-# (energy at order 5, as D14 derives for a linear oscillator; the large-amplitude pendulum period
-# at 5.6, which is not derived). See PREDICTIONS.md, Outcome.
-RK4_BAND = (4, 3.5, 5.7)
+# Order bands. The RK4 band was predeclared as 3.5 to 4.5. After the first results it was widened
+# (first to 5.7, then in review set to 5.5): order 4 is a lower bound, and energy-like quantities
+# converge at order 5 (D14). The pendulum period at 2 rad is not scored for RK4: its error changes
+# sign inside the swept steps (D14), so its slope is not an order. See PREDICTIONS.md.
+RK4_BAND = (4, 3.5, 5.5)
+RK4_PREDECLARED = (4, 3.5, 4.5)
 ORD1_4 = {**{i: (1, 0.7, 1.3) for i in EULER_FAMILY}, "RK4": RK4_BAND}
-ORD2_4 = {**{i: (2, 1.7, 2.3) for i in EULER_FAMILY}, "RK4": RK4_BAND}
+ORD2 = {i: (2, 1.7, 2.3) for i in EULER_FAMILY}
 G = an.G
 
 
@@ -231,7 +232,7 @@ CASES = [
          grid() + [Setting("RK4", 1e-3, f"theta0={a:g}", (("theta0", a),)) for a in (0.1, 1.0, 3.0)]
          + grid(("RK4",), RK4_COARSE, "theta0=0.1", theta0=0.1),
          lambda s: an.pendulum_period(J, MGL, s.get("theta0", TH0)), {MJ: _period}, 1e-8,
-         ORD2_4),
+         ORD2),
     Case("pendulum_state", "Pendulum angle at a fixed time", "angle at T = 5 s [rad]",
          "pendulum.xml", "D5", REC, grid(),
          lambda s: an.pendulum_angle(T_STATE, J, MGL, TH0),
@@ -241,7 +242,9 @@ CASES = [
          grid(), lambda s: 0.0, {MJ: _pendulum_energy}, 1e-8, ORD1_4),
     Case("double_pendulum_state", "Double pendulum angle at a fixed time",
          "angle of link 1 at T = 2 s [rad]; reference is a tight-tolerance ODE solve",
-         "double_pendulum.xml", "D6", REC, grid() + grid(variant="T = 1 s", T=1.0),
+         "double_pendulum.xml", "D6", REC, grid() + grid(variant="T = 1 s", T=1.0)
+         + [Setting("RK4", h, f"T = {T:g} s", (("T", T),)) for T in (1.5, 2.5)
+            for h in (2e-2, 1e-2, 5e-3, 2.5e-3, 1e-3)],
          lambda s: float(_dp_reference(s.get("T", T_DP))[0]), {MJ: lambda s: float(_dp(s)[0])},
          1e-8, ORD1_4),
     Case("double_pendulum_energy", "Double pendulum energy at a fixed time",

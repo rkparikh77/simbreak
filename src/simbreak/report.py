@@ -16,7 +16,7 @@ def _num(x, fmt="{:.3e}"):
 def _verdict(r):
     if r["passed"] is None:
         return "report only"
-    return "pass" if r["passed"] else ("FAIL (diverged)" if r["measured"] is None else "FAIL")
+    return "within" if r["passed"] else ("diverged" if r["measured"] is None else "outside")
 
 
 def _setting(r):
@@ -73,7 +73,8 @@ def write(result: dict, out) -> str:
          "Relative error is `|measured - analytic| / |analytic|`; when the analytic value is 0 the "
          "measured value is already a normalised drift. \"Analytic\" for a contact case is the "
          "prediction of MuJoCo's documented soft-contact model, and the quantity column says what "
-         "rigid-body physics would give.", "",
+         "rigid-body physics would give. \"Result\" says whether the error is within the case's "
+         "tolerance; outside does not mean MuJoCo departs from its documentation.", "",
          "## Summary at the recommended setting", "",
          "| Case | Quantity | Setting | Measured | Analytic | Error | Tolerance | Result |",
          "|---|---|---|---|---|---|---|---|"]
@@ -86,18 +87,24 @@ def write(result: dict, out) -> str:
                          f"{_num(r['error'])} | {_num(r['tolerance'], '{:g}')} | {_verdict(r)} |")
     n_fail = sum(1 for r in result["rows"] if r["passed"] is False)
     n_scored = sum(1 for r in result["rows"] if r["passed"] is not None)
-    L += ["", f"Across every swept setting: {n_scored - n_fail} of {n_scored} scored rows pass, "
-              f"{n_fail} fail. The failures are the point of the sweep: they show where each "
-              "setting stops meeting the tolerance.", "",
+    L += ["", f"Across every swept setting: {n_scored - n_fail} of {n_scored} scored rows are within "
+              f"tolerance, {n_fail} are outside. The sweep includes coarse timesteps, first-order "
+              "integrators and starved solvers on purpose: a row outside tolerance shows where a "
+              "setting stops meeting a tolerance that was chosen for the recommended setting. It "
+              "is not a defect report.", "",
           "## Measured convergence orders", "",
-          "Slope of log(error) against log(timestep), from points above the round-off floor 1e-11.",
+          "Slope of log(error) against log(timestep), from points above the round-off floor 1e-11. "
+          "The +/- is the 95% t-interval of the regression slope over the points used: the runs are "
+          "deterministic, so it measures how straight the line is, not sampling noise. A wide "
+          "interval means the slope is not a clean asymptotic order over the swept steps.",
           "",
-          "| Case | Variant | Integrator | Measured order | Theory | Band | In band |",
-          "|---|---|---|---|---|---|---|"]
+          "| Case | Variant | Integrator | Measured order | +/- | Points | Theory | Band | In band |",
+          "|---|---|---|---|---|---|---|---|---|"]
     for o in result["orders"]:
         band = f"{o['low']:g} to {o['high']:g}" if "theory" in o else ""
         ok = {True: "yes", False: "NO", None: ""}[o.get("within_band")]
         L.append(f"| {o['case']} | {o['variant']} | {o['integrator']} | {_num(o['order'], '{:.2f}')} | "
+                 f"{_num(o.get('ci95_halfwidth'), '{:.2f}')} | {o.get('points', '')} | "
                  f"{o.get('theory', '')} | {band} | {ok} |")
     for name, rows in by_case.items():
         c = CASES[name]

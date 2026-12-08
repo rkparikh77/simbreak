@@ -16,7 +16,7 @@ _SOLVER = {"Newton": mujoco.mjtSolver.mjSOL_NEWTON, "PGS": mujoco.mjtSolver.mjSO
 
 def load(model: str, s, timestep=None):
     """Compile a model file and apply a Setting. Recognised params: cone, impratio, solver,
-    iterations, eulerdamp, solref, solimp, mu. Contact params are written to every geom, so
+    iterations, noslip, eulerdamp, solref, solimp, mu. Contact params are written to every geom, so
     MuJoCo's per-pair mixing rules cannot change them."""
     m = mujoco.MjModel.from_xml_path(str(MODELS / model))
     m.opt.integrator = _INT[s.integrator]
@@ -30,6 +30,8 @@ def load(model: str, s, timestep=None):
         m.opt.solver = _SOLVER[s.get("solver")]
     if s.get("iterations"):
         m.opt.iterations = s.get("iterations")
+    if s.get("noslip"):
+        m.opt.noslip_iterations = s.get("noslip")
     if s.get("eulerdamp") is False:
         m.opt.disableflags |= mujoco.mjtDisableBit.mjDSBL_EULERDAMP
     if s.get("solref"):

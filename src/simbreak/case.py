@@ -85,13 +85,23 @@ def run_case(case: Case, engine: str = "mujoco", settings=None) -> list:
     return [run_setting(case, s, engine) for s in settings]
 
 
-def fit_order(timesteps, errors, floor=ROUNDOFF_FLOOR) -> Optional[float]:
-    """Least-squares slope of log(error) against log(timestep), using points above the floor."""
+def fit_order(timesteps, errors, floor=ROUNDOFF_FLOOR, interval=False):
+    """Least-squares slope of log(error) against log(timestep), using points above the floor.
+    With interval=True returns (slope, 95% half-width, points used); the half-width is the
+    t-interval of the regression slope (one degree of freedom, so wide, with 3 points). It measures how straight the line is (curvature from
+    higher-order terms widens it); the runs themselves are deterministic."""
     h, e = np.asarray(timesteps, float), np.asarray(errors, float)
     keep = np.isfinite(e) & (e > floor)
-    if keep.sum() < 3:
-        return None
-    return float(np.polyfit(np.log(h[keep]), np.log(e[keep]), 1)[0])
+    n = int(keep.sum())
+    if n < 3:
+        return (None, None, n) if interval else None
+    x, y = np.log(h[keep]), np.log(e[keep])
+    slope, icpt = np.polyfit(x, y, 1)
+    if not interval:
+        return float(slope)
+    from scipy.stats import t
+    se = np.sqrt(np.sum((y - slope * x - icpt) ** 2) / (n - 2) / np.sum((x - x.mean()) ** 2))
+    return float(slope), float(t.ppf(0.975, n - 2) * se), n
 
 
 def measured_orders(rows: list) -> list:
@@ -104,6 +114,7 @@ def measured_orders(rows: list) -> list:
     for (case, variant, integ), rs in groups.items():
         if len({r["timestep"] for r in rs}) < 3:
             continue
-        order = fit_order([r["timestep"] for r in rs], [r["error"] for r in rs])
-        out.append({"case": case, "variant": variant, "integrator": integ, "order": order})
+        order, half, n = fit_order([r["timestep"] for r in rs], [r["error"] for r in rs], interval=True)
+        out.append({"case": case, "variant": variant, "integrator": integ, "order": order,
+                    "ci95_halfwidth": half, "points": n})
     return out

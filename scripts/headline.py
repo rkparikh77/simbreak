@@ -51,10 +51,16 @@ for case in ("pendulum_state", "pendulum_energy", "pendulum_period", "double_pen
 
 print("\n-- convergence orders (main variant)")
 for o in R["orders"]:
-    if "theory" in o or o["case"] in ("symmetric_top", "projectile", "intermediate_axis") or o["variant"] in ("T = 1 s", "c=0 (undamped)", "theta0=0.1"):
-        order = "n/a" if o["order"] is None else f"{o['order']:.2f}"
-        print(f"{o['case']:24s} {o['variant']:16s} {o['integrator']:12s} order {order:>6s}  "
+    if "theory" in o or o["case"] in ("symmetric_top", "projectile", "intermediate_axis") or o["variant"] in ("T = 1 s", "T = 1.5 s", "T = 2.5 s", "c=0 (undamped)", "theta0=0.1"):
+        order = "n/a" if o["order"] is None else f"{o['order']:.2f} +/- {o['ci95_halfwidth']:.2f} ({o['points']} points)"
+        print(f"{o['case']:24s} {o['variant']:16s} {o['integrator']:12s} order {order:>26s}  "
               f"theory {o.get('theory', '')}  in band {o.get('within_band', '')}")
+for r in sorted(find("pendulum_period", "RK4", variant="") + find("double_pendulum_state", "RK4", variant="")
+                + find("double_pendulum_energy", "RK4", variant=""), key=lambda r: (r["case"], -r["timestep"])):
+    print(f"   {r['case']:24s} RK4 h = {r['timestep'] * 1e3:5.2f} ms  signed error {r['measured'] - r['analytic']:+.3e}")
+print("signed relative RK4 period error (measured - analytic) / analytic, amplitude 2 rad:")
+for r in sorted(find("pendulum_period", "RK4", variant=""), key=lambda r: -r["timestep"]):
+    print(f"   h = {r['timestep'] * 1e3:5.2f} ms  {(r['measured'] - r['analytic']) / r['analytic']:+.3e}")
 
 print("\n-- pendulum energy over 100 periods")
 for integ, h in (("Euler", 4e-3), ("Euler", 1e-3), ("RK4", 4e-2), ("RK4", 1e-3)):
@@ -65,11 +71,21 @@ for r in find("spring_stability"):
     show(f"spring_stability [{r['integrator']}, {r['variant']}]", r)
 
 print("\n-- friction")
-for case, keys in (("incline_threshold", ()), ("incline_acceleration", ("max_height_above_surface_m",)),
+for case, keys in (("incline_threshold", ()),
+                   ("incline_acceleration", ("max_height_above_surface_m", "least_squares_error",
+                                             "fraction_of_steps_without_contact")),
                    ("incline_creep", ()), ("sliding_normal_force", ("weight_N",)),
+                   ("sliding_contact_loss", ("speed_over_contact_loss_speed",)),
                    ("sliding_stop", ("max_lift_m",)), ("rolling", ())):
     for r in find(case, "implicitfast", 1e-3):
         show(f"{case} [{r['variant']}]", r, keys)
+
+acc = find("incline_acceleration")
+print(f"incline_acceleration, all {len(acc)} rows: end-point error {min(r['error'] for r in acc):.4f} to "
+      f"{max(r['error'] for r in acc):.4f}; least-squares error "
+      f"{min(r['extra']['least_squares_error'] for r in acc):.4f} to {max(r['extra']['least_squares_error'] for r in acc):.4f}; "
+      f"steps without contact {min(r['extra']['fraction_of_steps_without_contact'] for r in acc):.2f} to "
+      f"{max(r['extra']['fraction_of_steps_without_contact'] for r in acc):.2f}")
 
 print("\n-- bounce, resting contact, collision")
 for r in find("bounce"):

@@ -178,7 +178,7 @@ fixed thresholds, the count is a summary, not a statistic.
 | P5 | Period below 1e-8 at four amplitudes; Euler period order 2; Euler family identical | **Confirmed.** Errors 2.7e-13 to 1.2e-12; Euler order 2.00; the three trajectories agree to 1e-9. |
 | P6 | State order 1 / 4 | **Confirmed.** 1.00 and 3.71. |
 | P7 | Euler energy bounded, order 1; RK4 loses energy monotonically, order 4 | **Partly refuted.** Euler: confirmed (late/early ratio 1.00, order 1.00). RK4: it loses energy on net, but not monotonically step by step, and the order is 4.96, not 4. Order 5 is the correct theory for the amplitude decay of RK4 on an oscillator (DERIVATIONS D14); my prediction confused it with the phase error. |
-| P8 | Double pendulum: state and energy order 1 / 4; the three Euler-family integrators differ | **Partly refuted.** Euler-family orders 0.99 to 1.01: confirmed. RK4 at `T = 2 s`: 4.83 (state) and 4.62 (energy), outside the band 3.5 to 4.5; at `T = 1 s` the state order is 3.82, so the `T = 2 s` value reflects a small leading coefficient at that time, not a different method. `Euler` and `implicitfast` give *identical* trajectories (I predicted all three would differ); only `implicit` differs. **Not predicted at all:** over 100 s and more the energy drifts secularly, down for `Euler`/`implicitfast` and up for `implicit`, see docs/NOTE.md. |
+| P8 | Double pendulum: state and energy order 1 / 4; the three Euler-family integrators differ | **Partly refuted.** Euler-family orders 0.99 to 1.01: confirmed. RK4 at `T = 2 s`: 4.83 (state) and 4.62 (energy), outside the band 3.5 to 4.5; at `T = 1 s` the state order is 3.82, so the `T = 2 s` value reflects a small leading coefficient at that time, not a different method. `Euler` and `implicitfast` give *identical* trajectories (I predicted all three would differ); only `implicit` differs. **Not predicted at all:** over 100 s and more the energy changes by tens of percent under all three. (The first version of this row said "down for `Euler`/`implicitfast` and up for `implicit`"; that was one initial condition. Over 12 the sign is not fixed. See the review addendum below and docs/NOTE.md.) |
 | P9 | Slip threshold: elliptic `mu` in all directions; pyramidal `mu / sqrt(2)` at 45 degrees | **Confirmed.** Elliptic errors 3e-8 to 8e-4 across variants; pyramidal 45 degrees: tan = 0.35478 against 0.35461. |
 | P10 | Sliding acceleration within 1% | **Refuted** for the elliptic cone and for pyramidal along an axis: errors 1% to 9% over a 0.5 s window, with no trend in `h`. Cause: a sliding point contact does not stay on the surface (DERIVATIONS D8), it hops up to 1.6 mm, so a short-window acceleration is noisy. Confirmed only for pyramidal at 45 degrees (0.2%). The time-averaged friction is right: a box launched at 2 m/s stops within 0.2% of `v^2 / (2 mu g)` (case `sliding_stop`, added afterwards). |
 | P11 | Elliptic creep `(1 - d) g sin(theta) tc / (2 impratio)` within 5% | **Confirmed**, to 4e-7 or better, including the `1 / impratio` and `tc` scaling. Pyramidal creep also scales as `1 / impratio`; its coefficient is 1.25 times the elliptic one here (not predicted, not derived). |
@@ -189,7 +189,7 @@ fixed thresholds, the count is a summary, not a statistic.
 | P16 | Stack of 5 stands with Newton; worse with fewer iterations and with PGS | **Confirmed.** Newton: no collapse up to `h = 20 ms`, drift at most 0.31 mm. Collapses: Newton with 1 iteration (2.9 s), PGS with 1 or 3 (0.9 s, 4.8 s), CG with 1 or 3 (3.3 s, 0.7 s). PGS with 10 iterations drifts 23 mm. |
 | P17 | Spring frequency and decay within 1e-6; Euler frequency order 2, decay order 1 | **Partly refuted.** Values confirmed (7e-11, 3e-10). Euler decay order 1.00: confirmed. Euler frequency order is 0.99, not 2, when the damper is present; it is 2.00 only with `c = 0`. The one-step map predicts this (D14), and MuJoCo matches that map to 3e-7. |
 | P18 | Stability boundaries within 1% | **Confirmed**, all 15. Worst error 0.50%, for the undamped Euler-family cases, where the measurement itself is biased by that amount (D14). |
-| P19 | Lyapunov exponent within 25% of the reference; horizon grows at most about `p ln 2 / lambda` per halving | **Confirmed** for RK4: 1.40 against 1.45 (paired ratio 0.97, 95% interval half-width 0.08 over 8 initial conditions). Horizon gain per halving: 0.28 s (Euler), 1.5 s (RK4), against 0.48 s and 1.9 s. For `Euler` and `implicitfast` at 1 ms the exponent is 19% low (ratio 0.81, half-width 0.13) because the trajectory loses energy, and with `implicit` the simulation diverges. Those are not part of the prediction but are reported. |
+| P19 | Lyapunov exponent within 25% of the reference; horizon grows at most about `p ln 2 / lambda` per halving | **Confirmed** for RK4: 1.40 against 1.45 (paired ratio 0.97, 95% interval half-width 0.08 over 8 initial conditions). Horizon gain per halving: 0.28 s (Euler), 1.5 s (RK4), against 0.48 s and 1.9 s. For `Euler` and `implicitfast` at 1 ms the exponent is 19% low (ratio 0.81, half-width 0.13); these runs also change energy, the likely but untested cause. With `implicit` the simulation diverges. Those are not part of the prediction but are reported. |
 
 ### Changes made after seeing results
 
@@ -221,3 +221,52 @@ favour without being listed here.
   not relaxed; the test asserts that at least half of the 12 rows of its main sweep fail, as a
   known departure.
 - **Variant added:** an RK4 sweep of the pendulum period at amplitude 0.1 rad.
+
+### Review addendum (2026-12-07, independent review)
+
+Nothing above the Outcome line was edited. Two Outcome rows (P8, P19) carry a correction marked in
+place. The review reran everything under MuJoCo 4.1.0 and 3.17.0 and changed the following.
+
+**The two order bands that were changed after seeing results, original and changed values.**
+
+| Band | Predeclared (this file, P2, P6 to P8, P17) | First results | After the first results | After review | Reason |
+|---|---|---|---|---|---|
+| RK4, all order-scored cases | 3.5 to 4.5 | out of band on the fast side: `pendulum_period` 5.60, `pendulum_energy` 4.96, `double_pendulum_state` 4.83, `double_pendulum_energy` 4.62 | 3.5 to 5.7 | 3.5 to 5.5, and `pendulum_period` at 2 rad is no longer order-scored for RK4 | Order 4 is a lower bound. Energy-like quantities converge at order 5 (derived for a linear oscillator, D14). The upper limit 5.7 had been set just above the largest observed slope (5.60), and that slope is not an order (below), so it should not set a band |
+| Euler family, `spring_frequency` | 1.7 to 2.3 (order 2) | 0.99 | 0.7 to 1.3 (order 1) | unchanged | The prediction was wrong: with a damper the one-step map is first-order in frequency (D14); order 2 holds only for `c = 0` (2.00 measured) |
+
+Under the predeclared bands the score would be: four RK4 slopes and three Euler-family
+`spring_frequency` slopes out of band. They are reported as such in the P7, P8 and P17 rows.
+
+**Was any tolerance tuned to pass?** Every error tolerance stated in the predictions above is
+unchanged in the code (P1 to P5, P9 to P19; checked one by one). One is looser in the code than
+in the text: P1 says the RK4 projectile error is below 1e-11 m and the code scores 1e-10 relative
+(9e-11 m); the measured 4.3e-14 m meets the stated value. Six tolerances are not stated in the
+predictions and first appear in the code commit (`9533333`), which was made after the first
+results, so the git history cannot show that they predate them: `free_angular_momentum` and
+`free_kinetic_energy` (1e-9), `pendulum_state`, `pendulum_energy`, `double_pendulum_state` and
+`double_pendulum_energy` (1e-8). None is binding: the measured errors are 200 to 4000 times
+smaller. The tolerances of the two cases added afterwards (`sliding_normal_force` 1e-6,
+`sliding_stop` 2%) are post hoc by construction and are labelled so. The one case outside its
+tolerance (`incline_acceleration`, P10) kept its predeclared 1%.
+
+**Corrections to the first version.**
+
+- *Double-pendulum energy.* The first version reported one initial condition as typical ("`Euler`
+  loses 75% in 200 s, `implicit` diverges at 133 s"). The motion is chaotic: a change of 1e-12 in
+  one initial angle moves the `Euler` figure from 0.25 to between 0.43 and 1.16. Over 12 initial
+  conditions each first-order integrator gains energy in some runs and loses it in others. The
+  claim is now a count and a range (docs/NOTE.md 3.2), the test asserts counts with margin, and
+  the figure shows all 12.
+- *RK4 period slope of 5.60.* Explained: an `h^4` phase term and an `h^5` amplitude-decay term of
+  opposite sign cancel near 5 ms (D14, with a test). It is not an order.
+- *Sliding acceleration (P10).* The verdict stands (refuted for the predeclared measure). Added:
+  the cause is not specific to one contact or one cone (8 new settings), the least-squares
+  acceleration is within 0.6% in all 26 settings, and D8 now derives the sliding speed above which
+  contact is lost (new report-only case `sliding_contact_loss`).
+- *RK4 slopes of the double pendulum at 2 s (4.83, 4.62).* The first version attributed them to "a
+  small leading coefficient at that time". With end times of 1.5 s and 2.5 s added the slopes are
+  4.24 and 4.79, so that explanation is not established. They are now reported without a claim.
+
+**Added in review:** fitted orders carry a 95% regression interval and the number of points;
+cases and variants as listed above; `DoublePendulum.symplectic_euler_step` as a control;
+`scripts/doc_pendulum_check.py`.
