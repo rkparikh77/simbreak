@@ -203,8 +203,8 @@ favour without being listed here.
   `double_pendulum_state` (4.83) and `double_pendulum_energy` (4.62) would be out of band, all on
   the fast side. Order 5 for the energy is derived for a linear oscillator (D14). The period order
   of 5.60 at amplitude 2 rad is not explained by a derivation: at amplitude 0.1 rad the same fit
-  gives 3.99 and at 1 rad it gives 2.3 with non-monotone errors, so the fitted slope at large
-  amplitude is a property of this amplitude and step range, not a clean asymptotic order.
+  gives 4.00 (variant `theta0=0.1` in the report), so the slope at 2 rad is a property of that
+  amplitude and step range, not a clean asymptotic order.
 - **A reference implementation of the documented first-order updates was added**
   (`DoublePendulum.first_order_step`) to decide whether the energy drifts under P8 belong to the
   methods or to the implementation. They belong to the methods.

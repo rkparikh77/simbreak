@@ -32,14 +32,14 @@ run; its Outcome section scores them and lists every change made afterwards.
 "Recommended setting" means RK4 at `h = 1 ms` for contact-free cases and `implicitfast` with the
 elliptic cone at `h = 1 ms` for contact cases. The sweep covers `h` from 0.25 to 4 ms for all
 integrators, plus 2.5 to 40 ms for RK4, and contact variants (cone type, `impratio`, `solref`,
-`solimp`, solver, iterations): 603 rows in all.
+`solimp`, solver, iterations): 608 rows in all.
 
 Reproduce everything below from a clone of the repository (the package is not on PyPI at the
 time of writing):
 
 ```
 pip install -e ".[test]"              # if imports fail afterwards, prefix commands with PYTHONPATH=src
-simbreak run                          # 4 to 5 minutes; writes results/results.json
+simbreak run                          # 2 to 5 minutes; writes results/results.json
 simbreak report                       # writes results/REPORT.md and results/plots/
 python scripts/headline.py            # numbers taken from results.json (sections 3.1 to 3.4)
 python scripts/fig_energy_drift.py    # Figure 1 and the energy-drift numbers in section 3.2
@@ -54,7 +54,7 @@ the same numbers on this machine. The exception is the Lyapunov estimate, which 
 ## 3. Results
 
 At the recommended setting 25 of the 26 scored cases meet their predeclared tolerance (2 more are
-report-only). Over all swept settings 337 of 586 scored rows pass. The full table is
+report-only). Over all swept settings 340 of 591 scored rows pass. The full table is
 [results/REPORT.md](https://github.com/rkparikh77/simbreak/blob/main/results/REPORT.md).
 
 ### 3.1 What holds to machine precision
@@ -86,7 +86,7 @@ rotational energy of a free body, damped frequency and decay rate of a spring. A
 errors are 0.05% to 1.3%. RK4 converges at order 3.7 to 4.2 in most quantities. It is faster in
 pendulum energy (4.96; order 5 is what D14 derives for a linear oscillator), in the
 double-pendulum cases at `T = 2 s` (4.6 and 4.8; 3.8 at `T = 1 s`), and in the pendulum period at
-amplitude 2 rad (5.60). The last is not explained: at amplitude 0.1 rad the period order is 3.99.
+amplitude 2 rad (5.60). The last is not explained: at amplitude 0.1 rad the period order is 4.00.
 
 Two things are better than first order for the Euler family, and both follow from its being the
 leapfrog scheme in disguise (D5): the period of a pendulum released from rest converges at order

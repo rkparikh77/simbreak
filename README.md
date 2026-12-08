@@ -12,9 +12,9 @@ It is a characterisation, not a bug list. Where MuJoCo departs from rigid-body m
 
 ```
 $ simbreak run pendulum_period incline_creep --out demo/results.json
-pendulum_period: 16.8 s
-incline_creep: 0.5 s
-2 of 2 cases pass at the recommended setting; wrote demo/results.json (46 rows, 17.4 s)
+pendulum_period: 6.6 s
+incline_creep: 0.1 s
+2 of 2 cases pass at the recommended setting; wrote demo/results.json (51 rows, 6.7 s)
 $ simbreak report --results demo/results.json --out demo/REPORT.md
 wrote demo/REPORT.md
 ```
@@ -55,8 +55,8 @@ From `simbreak run` on this machine. The numbers below are printed by
 [docs/NOTE.md](https://github.com/rkparikh77/simbreak/blob/main/docs/NOTE.md) and the full table is
 [results/REPORT.md](https://github.com/rkparikh77/simbreak/blob/main/results/REPORT.md).
 
-- **25 of 26 scored cases meet their tolerance at the recommended setting.** Across all 586
-  scored settings in the sweep, 337 pass.
+- **25 of 26 scored cases meet their tolerance at the recommended setting.** Across all 591
+  scored settings in the sweep, 340 pass.
 - **Exact to round-off:** linear momentum (drift exactly 0), momentum through a collision
   (1.2e-15), a projectile under RK4 (4.7e-14). With RK4 at 1 ms: pendulum period 2.7e-13, energy
   over 100 periods 2.3e-12.
@@ -92,7 +92,7 @@ MuJoCo 3.x.
 
 ```
 simbreak list                              # the 28 cases
-simbreak run                               # all cases, 4 to 5 minutes -> results/results.json
+simbreak run                               # all cases, 2 to 5 minutes -> results/results.json
 simbreak run bounce stack                  # selected cases
 simbreak report                            # results/REPORT.md and results/plots/*.png
 ```
@@ -145,12 +145,12 @@ orders = measured_orders(rows)
 pytest -q
 ```
 
-`TESTLINE312` on this machine (Python 3.12, MuJoCo 4.1.0). The tests assert that each
+`99 passed in 62.29s (0:01:02)` on this machine (Python 3.12, MuJoCo 4.1.0). The tests assert that each
 case meets its tolerance at the recommended setting, that measured orders are inside their bands,
 and that each analytic formula matches an independent calculation. One case,
 `incline_acceleration`, is asserted to *fail* its predeclared tolerance, as a documented
 departure. Under Python 3.10 pip installs MuJoCo 3.17.0, where the same suite gives
-`TESTLINE310`: the tests expect one version difference there (RK4 is second-order
+`99 passed, 3 warnings in 53.11s`: the tests expect one version difference there (RK4 is second-order
 for a free body's rotation under 3.17.0 and fourth-order from 4.0.0, as the MuJoCo changelog
 records; see
 [docs/POSSIBLE_ISSUES.md](https://github.com/rkparikh77/simbreak/blob/main/docs/POSSIBLE_ISSUES.md)).

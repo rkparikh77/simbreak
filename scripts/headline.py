@@ -51,7 +51,7 @@ for case in ("pendulum_state", "pendulum_energy", "pendulum_period", "double_pen
 
 print("\n-- convergence orders (main variant)")
 for o in R["orders"]:
-    if "theory" in o or o["case"] in ("symmetric_top", "projectile", "intermediate_axis") or o["variant"] in ("T = 1 s", "c=0 (undamped)"):
+    if "theory" in o or o["case"] in ("symmetric_top", "projectile", "intermediate_axis") or o["variant"] in ("T = 1 s", "c=0 (undamped)", "theta0=0.1"):
         order = "n/a" if o["order"] is None else f"{o['order']:.2f}"
         print(f"{o['case']:24s} {o['variant']:16s} {o['integrator']:12s} order {order:>6s}  "
               f"theory {o.get('theory', '')}  in band {o.get('within_band', '')}")

@@ -569,9 +569,9 @@ by a factor $1 - (h\omega)^6/144$ per step, i.e. the energy decays at a rate $\p
 time. The phase is $\arg R(iy) = y - y^5/120 + \dots$, a relative frequency error of
 $(h\omega)^4/120$: fourth order. So for a linear oscillator the energy converges at order 5 and
 the frequency at order 4. This is derived for the linear case only. The measured pendulum energy
-order (4.96) and small-amplitude period order (3.99, with the error at $h = 40$ ms equal to
-$(h\omega_0)^4/120$) agree with it. At large amplitude the measured period order over the swept
-steps is higher (5.0 to 5.6), which is *not derived here*; it is consistent with the period error
+order (4.96) and small-amplitude period order (4.00 at 0.1 rad, with the error at $h = 40$ ms
+within 2% of $(h\omega_0)^4/120$) agree with it. At an amplitude of 2 rad the measured period
+order over the swept steps is higher (5.60), which is *not derived here*; it is consistent with the period error
 there being dominated by the order-5 amplitude decay, since the period of a pendulum depends
 strongly on amplitude near the top, but that explanation was not tested.
 
