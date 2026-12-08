@@ -198,10 +198,16 @@ favour without being listed here.
 
 - **RK4 timesteps.** At the planned steps (4 ms and below) RK4 was at round-off in most cases, so
   no order could be fitted. RK4 is now also run at 40, 20, 10, 5 and 2.5 ms.
-- **RK4 order band widened from 3.5-4.5 to 3.5-5.7** in the code and tests, because order 4 is a
-  lower bound and energy-like quantities converge faster (P7, P8). Under the original band
-  `pendulum_period`, `pendulum_energy`, `double_pendulum_state` and `double_pendulum_energy` would
-  be out of band, all on the fast side.
+- **RK4 order band widened from 3.5-4.5 to 3.5-5.7** in the code and tests. Order 4 is a lower
+  bound. Under the original band `pendulum_period` (5.60), `pendulum_energy` (4.96),
+  `double_pendulum_state` (4.83) and `double_pendulum_energy` (4.62) would be out of band, all on
+  the fast side. Order 5 for the energy is derived for a linear oscillator (D14). The period order
+  of 5.60 at amplitude 2 rad is not explained by a derivation: at amplitude 0.1 rad the same fit
+  gives 3.99 and at 1 rad it gives 2.3 with non-monotone errors, so the fitted slope at large
+  amplitude is a property of this amplitude and step range, not a clean asymptotic order.
+- **A reference implementation of the documented first-order updates was added**
+  (`DoublePendulum.first_order_step`) to decide whether the energy drifts under P8 belong to the
+  methods or to the implementation. They belong to the methods.
 - **Euler-family band for `spring_frequency` changed from 2 to 1** (P17).
 - **Cases added:** `sliding_normal_force` and `sliding_stop`, to pin down the cause of the P10
   failure; variants `T = 1 s` (double pendulum) and `c = 0` (spring) to separate explanations.
@@ -212,4 +218,6 @@ favour without being listed here.
 - **Stability criterion.** A first version also flagged large velocities, which biased the
   undamped Euler boundary by 2%; it was removed to match the definition stated in P18.
 - **Test for `incline_acceleration`.** It fails its predeclared 1% tolerance. The tolerance was
-  not relaxed; the test asserts the failure as a known departure.
+  not relaxed; the test asserts that at least half of the 12 rows of its main sweep fail, as a
+  known departure.
+- **Variant added:** an RK4 sweep of the pendulum period at amplitude 0.1 rad.

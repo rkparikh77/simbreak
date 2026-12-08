@@ -5,7 +5,7 @@
  "python": "3.12.0",
  "platform": "macOS-27.2.1-arm64-arm-64bit",
  "date": "2026-12-07",
- "seconds": 276.9,
+ "seconds": 122.6,
  "rows": [
   {
    "case": "projectile",
@@ -2247,6 +2247,71 @@
    "measured": 5.183792932576851,
    "analytic": 5.183792932583075,
    "error": 1.2007336030216184e-12,
+   "tolerance": 1e-08,
+   "passed": true,
+   "recommended": false,
+   "extra": {}
+  },
+  {
+   "case": "pendulum_period",
+   "variant": "theta0=0.1",
+   "integrator": "RK4",
+   "timestep": 0.04,
+   "measured": 2.0173368172706567,
+   "analytic": 2.0173328302952025,
+   "error": 1.9763597728419177e-06,
+   "tolerance": 1e-08,
+   "passed": false,
+   "recommended": false,
+   "extra": {}
+  },
+  {
+   "case": "pendulum_period",
+   "variant": "theta0=0.1",
+   "integrator": "RK4",
+   "timestep": 0.02,
+   "measured": 2.017333081599156,
+   "analytic": 2.0173328302952025,
+   "error": 1.2457238085493488e-07,
+   "tolerance": 1e-08,
+   "passed": false,
+   "recommended": false,
+   "extra": {}
+  },
+  {
+   "case": "pendulum_period",
+   "variant": "theta0=0.1",
+   "integrator": "RK4",
+   "timestep": 0.01,
+   "measured": 2.017332846051911,
+   "analytic": 2.0173328302952025,
+   "error": 7.810663736727807e-09,
+   "tolerance": 1e-08,
+   "passed": true,
+   "recommended": false,
+   "extra": {}
+  },
+  {
+   "case": "pendulum_period",
+   "variant": "theta0=0.1",
+   "integrator": "RK4",
+   "timestep": 0.005,
+   "measured": 2.0173328312812857,
+   "analytic": 2.0173328302952025,
+   "error": 4.888054168720355e-10,
+   "tolerance": 1e-08,
+   "passed": true,
+   "recommended": false,
+   "extra": {}
+  },
+  {
+   "case": "pendulum_period",
+   "variant": "theta0=0.1",
+   "integrator": "RK4",
+   "timestep": 0.0025,
+   "measured": 2.01733283035687,
+   "analytic": 2.0173328302952025,
+   "error": 3.056885756347169e-11,
    "tolerance": 1e-08,
    "passed": true,
    "recommended": false,
@@ -8660,6 +8725,12 @@
    "low": 3.5,
    "high": 5.7,
    "within_band": true
+  },
+  {
+   "case": "pendulum_period",
+   "variant": "theta0=0.1",
+   "integrator": "RK4",
+   "order": 3.995435512273773
   },
   {
    "case": "pendulum_state",

@@ -76,6 +76,17 @@ class DoublePendulum:
         sol = solve_ivp(self.rhs, (0, T), y0, method="DOP853", rtol=1e-13, atol=1e-14)
         return sol.y[:, -1]
 
+    def first_order_step(self, y, h, implicit=False):
+        """One step of the first-order updates as MuJoCo documents them (Computation > Numerical
+        integration, eq. 3 and 6): v+ = v + h (M + h D)^-1 M a, q+ = q + h v+, with D = 0 for
+        semi-implicit Euler and D = d(Coriolis force)/dv for implicit-in-velocity."""
+        th1, th2, w1, w2 = y
+        s, c = np.sin(th1 - th2), np.cos(th1 - th2)
+        M = np.array([[self.A, self.C * c], [self.C * c, self.D]])
+        D = np.array([[0, 2 * self.C * s * w2], [-2 * self.C * s * w1, 0]]) if implicit else 0.0
+        v = np.array([w1, w2]) + h * np.linalg.solve(M + h * D, M @ self.rhs(0, y)[2:])
+        return np.array([th1 + h * v[0], th2 + h * v[1], v[0], v[1]])
+
     def rk4_step(self, y, h):
         k1 = self.rhs(0, y)
         k2 = self.rhs(0, y + h / 2 * k1)

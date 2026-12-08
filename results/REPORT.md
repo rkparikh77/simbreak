@@ -37,7 +37,7 @@ Relative error is `|measured - analytic| / |analytic|`; when the analytic value 
 | [chaos_lyapunov](#chaos_lyapunov) | mean exponent over 8 initial conditions [1/s]; reference is the same estimator on the derived equations of motion, not a closed form | RK4, h = 1 ms | 1.40191464 | 1.45105705 | 3.387e-02 | 0.25 | pass |
 | [chaos_horizon](#chaos_horizon) | first time the runs at h and h/2 differ by 0.1 rad [s] | RK4, h = 1 ms | 13.984 | n/a | n/a | n/a | report only |
 
-Across every swept setting: 337 of 586 scored rows pass, 249 fail. The failures are the point of the sweep: they show where each setting stops meeting the tolerance.
+Across every swept setting: 340 of 591 scored rows pass, 251 fail. The failures are the point of the sweep: they show where each setting stops meeting the tolerance.
 
 ## Measured convergence orders
 
@@ -73,6 +73,7 @@ Slope of log(error) against log(timestep), from points above the round-off floor
 | pendulum_period |  | implicit | 2.00 | 2 | 1.7 to 2.3 | yes |
 | pendulum_period |  | implicitfast | 2.00 | 2 | 1.7 to 2.3 | yes |
 | pendulum_period |  | RK4 | 5.60 | 4 | 3.5 to 5.7 | yes |
+| pendulum_period | theta0=0.1 | RK4 | 4.00 |  |  |  |
 | pendulum_state |  | Euler | 1.00 | 1 | 0.7 to 1.3 | yes |
 | pendulum_state |  | implicit | 1.00 | 1 | 0.7 to 1.3 | yes |
 | pendulum_state |  | implicitfast | 1.00 | 1 | 0.7 to 1.3 | yes |
@@ -370,6 +371,11 @@ Slope of log(error) against log(timestep), from points above the round-off floor
 | theta0=0.1 | RK4 | 1 | 2.01733283 | 2.01733283 | 7.828e-13 | pass |  |
 | theta0=1 | RK4 | 1 | 2.14980668 | 2.14980668 | 5.255e-13 | pass |  |
 | theta0=3 | RK4 | 1 | 5.18379293 | 5.18379293 | 1.201e-12 | pass |  |
+| theta0=0.1 | RK4 | 40 | 2.01733682 | 2.01733283 | 1.976e-06 | FAIL |  |
+| theta0=0.1 | RK4 | 20 | 2.01733308 | 2.01733283 | 1.246e-07 | FAIL |  |
+| theta0=0.1 | RK4 | 10 | 2.01733285 | 2.01733283 | 7.811e-09 | pass |  |
+| theta0=0.1 | RK4 | 5 | 2.01733283 | 2.01733283 | 4.888e-10 | pass |  |
+| theta0=0.1 | RK4 | 2.5 | 2.01733283 | 2.01733283 | 3.057e-11 | pass |  |
 
 ## pendulum_state
 

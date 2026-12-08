@@ -11,13 +11,14 @@ import mujoco
 import numpy as np
 
 from .. import analytic as an
-from ..case import EULER_FAMILY, INTEGRATORS, Case, Setting, grid
+from ..case import EULER_FAMILY, INTEGRATORS, RK4_COARSE, Case, Setting, grid
 from ..mj import load, record, sample_every, up_crossings
 
 REC = Setting("RK4", 1e-3)
 # Order bands. The RK4 band was predeclared as 3.5 to 4.5 and widened to 5.7 after the first
-# results: order 4 is a lower bound, and quantities that are insensitive to phase error (energy,
-# period) converge up to about one and a half orders faster. See PREDICTIONS.md, Outcome.
+# results: order 4 is a lower bound, and several quantities converged faster over the swept steps
+# (energy at order 5, as D14 derives for a linear oscillator; the large-amplitude pendulum period
+# at 5.6, which is not derived). See PREDICTIONS.md, Outcome.
 RK4_BAND = (4, 3.5, 5.7)
 ORD1_4 = {**{i: (1, 0.7, 1.3) for i in EULER_FAMILY}, "RK4": RK4_BAND}
 ORD2_4 = {**{i: (2, 1.7, 2.3) for i in EULER_FAMILY}, "RK4": RK4_BAND}
@@ -227,7 +228,8 @@ CASES = [
          lambda s: an.top_precession_rate(I_TOP[0], I_TOP[1], W3), {MJ: _top}, 1e-6),
     Case("pendulum_period", "Pendulum period at finite amplitude", "period [s]", "pendulum.xml",
          "D5", REC,
-         grid() + [Setting("RK4", 1e-3, f"theta0={a:g}", (("theta0", a),)) for a in (0.1, 1.0, 3.0)],
+         grid() + [Setting("RK4", 1e-3, f"theta0={a:g}", (("theta0", a),)) for a in (0.1, 1.0, 3.0)]
+         + grid(("RK4",), RK4_COARSE, "theta0=0.1", theta0=0.1),
          lambda s: an.pendulum_period(J, MGL, s.get("theta0", TH0)), {MJ: _period}, 1e-8,
          ORD2_4),
     Case("pendulum_state", "Pendulum angle at a fixed time", "angle at T = 5 s [rad]",

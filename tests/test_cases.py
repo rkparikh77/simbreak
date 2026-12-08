@@ -36,8 +36,12 @@ def test_meets_tolerance_at_recommended_setting(name):
     if name == "free_angular_momentum" and RK4_FREE_BODY_SECOND_ORDER:
         assert r["passed"] is False and 1e-8 < r["error"] < 1e-6
     elif name in KNOWN_DEPARTURES:
-        assert r["passed"] is False, f"{name} now passes: update KNOWN_DEPARTURES and docs/NOTE.md"
-        assert r["error"] < 0.15  # a bounded departure, not a blow-up
+        # The error depends on the phase of the hops, so judge the 12-row main sweep, not one row.
+        case = CASES[name]
+        rows = run_case(case, settings=[s for s in case.sweep if s.variant == case.sweep[0].variant])
+        failing = sum(not x["passed"] for x in rows)
+        assert failing >= len(rows) // 2, f"{name} now mostly passes: update KNOWN_DEPARTURES and docs/NOTE.md"
+        assert max(x["error"] for x in rows) < 0.15  # a bounded departure, not a blow-up
     else:
         assert r["passed"], f"{name}: error {r['error']:.3e} > tolerance {r['tolerance']:g}"
 
@@ -118,6 +122,21 @@ def test_double_pendulum_long_run_energy_drift_signs():
     assert left["Euler"] < 0.6 and left["implicitfast"] == pytest.approx(left["Euler"], rel=1e-6)
     assert left["implicit"] > 1.2
     assert left["RK4"] == pytest.approx(1.0, abs=1e-6)
+
+
+@pytest.mark.parametrize("integrator,implicit", [("Euler", False), ("implicit", True)])
+def test_mujoco_matches_documented_first_order_updates(integrator, implicit):
+    """MuJoCo's Euler and implicit integrators against our own implementation of the documented
+    update rules on the derived double-pendulum equations: same trajectory for 5000 steps. So the
+    energy drifts of these integrators belong to the methods, not to the implementation."""
+    h = 1e-3
+    m, d = load("double_pendulum.xml", Setting(integrator, h))
+    smooth.dp_set(d, smooth.Y0_DP)
+    y = np.array(smooth.Y0_DP)
+    for _ in range(5000):
+        mujoco.mj_step(m, d)
+        y = smooth.DP.first_order_step(y, h, implicit)
+    assert np.abs(smooth.dp_state(d) - y).max() < 1e-10
 
 
 def test_p9_pyramidal_threshold_depends_on_direction():

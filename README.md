@@ -44,12 +44,14 @@ Pendulum period at finite amplitude - period [s]
 ```
 
 The analytic value is `4 sqrt(J / m g l) K(sin(theta0 / 2))` with the complete elliptic integral
-`K`.
+`K`. Euler's order of 2 is derived in the docs. The RK4 slope of 5.6 at this amplitude (2 rad) is
+not: at 0.1 rad the same fit gives the textbook 4.0.
 
 ## What it found (MuJoCo 4.1.0)
 
-From `simbreak run` on this machine; every number below is printed by
-`python scripts/headline.py`. The write-up is
+From `simbreak run` on this machine. The numbers below are printed by
+`python scripts/headline.py`, except the double-pendulum energy figures, which are printed by
+`python scripts/fig_energy_drift.py`. The write-up is
 [docs/NOTE.md](https://github.com/rkparikh77/simbreak/blob/main/docs/NOTE.md) and the full table is
 [results/REPORT.md](https://github.com/rkparikh77/simbreak/blob/main/results/REPORT.md).
 
@@ -61,7 +63,9 @@ From `simbreak run` on this machine; every number below is printed by
 - **First order:** `Euler`, `implicit` and `implicitfast` converge at measured order 1.00 in
   state, energy and angular momentum (errors 0.05% to 1.3% at 1 ms); RK4 at order 3.7 to 5.6.
 - **Energy drift on a double pendulum.** Undamped, at 1 ms, `Euler` and `implicitfast` lose 75% of
-  the energy in 200 s. `implicit` gains energy and diverges at about 133 s. RK4 holds it. See
+  the energy in 200 s. `implicit` gains energy and diverges at about 133 s. RK4 holds it. These
+  drifts belong to the integration methods as MuJoCo documents them, not to its implementation:
+  an independent implementation of the documented update rules gives the same trajectory. See
   [docs/POSSIBLE_ISSUES.md](https://github.com/rkparikh77/simbreak/blob/main/docs/POSSIBLE_ISSUES.md).
 - **Stability limits match theory** for all 15 integrator and damping combinations (worst 0.5%).
 - **Contacts match MuJoCo's documented soft model, not rigid bodies:** resting depth
@@ -80,7 +84,7 @@ From `simbreak run` on this machine; every number below is printed by
 pip install simbreak
 ```
 
-From a clone: `pip install -e ".[test]"`. Requires Python 3.10 or later, `mujoco`, `numpy`,
+(Once published. Until then, from a clone: `pip install -e ".[test]"`.) Requires Python 3.10 or later, `mujoco`, `numpy`,
 `scipy` and `matplotlib`. MuJoCo 4.x needs Python 3.11 or later; on Python 3.10 pip installs
 MuJoCo 3.x.
 
@@ -147,8 +151,10 @@ and that each analytic formula matches an independent calculation. One case,
 `incline_acceleration`, is asserted to *fail* its predeclared tolerance, as a documented
 departure. Under Python 3.10 pip installs MuJoCo 3.17.0, where the same suite gives
 `TESTLINE310`: the tests expect one version difference there (RK4 is second-order
-for a free body's rotation under 3.17.0, fourth-order under 4.1.0; see
+for a free body's rotation under 3.17.0 and fourth-order from 4.0.0, as the MuJoCo changelog
+records; see
 [docs/POSSIBLE_ISSUES.md](https://github.com/rkparikh77/simbreak/blob/main/docs/POSSIBLE_ISSUES.md)).
+Python 3.13 was not run here.
 
 ## Limitations
 

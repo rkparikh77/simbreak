@@ -1,12 +1,17 @@
 # Possible issues
 
-Observations that looked, at first sight, like more than a documented design choice. Nothing here
-has been reported upstream, and nothing here is claimed to be a bug. Each item has a minimal
-reproduction that needs only `mujoco` and `numpy`.
+Observations that looked, at first sight, like more than a documented design choice, and what
+became of each when it was isolated. Nothing here has been reported upstream. **After isolation,
+none of them is an open defect in MuJoCo 4.1.0**: one is a property of a documented method, one
+was already fixed and is in the changelog, and the rest are documented behaviour. They are kept
+because each cost time to explain and each has a short reproduction that needs only `mujoco` and
+`numpy`.
 
-MuJoCo 4.1.0 (pip), macOS on Apple Silicon, CPU. Simulation only.
+MuJoCo 4.1.0 and 3.17.0 (pip), macOS on Apple Silicon, CPU. Simulation only.
 
 ## 1. The `implicit` integrator adds energy to an undamped double pendulum until it diverges
+
+**Status: a property of the documented method, not of the implementation.**
 
 **What was run.** A planar double pendulum with frictionless hinges, no actuators, no contacts,
 no joint limits, released from rest. Total mechanical energy as reported by MuJoCo itself
@@ -54,27 +59,33 @@ RK4            0.25        1       1       1       1       1       1       1    
   to a quarter of its initial value after 200 s at `h = 1 ms`.
 - `RK4` keeps the energy to the three digits printed.
 
-**Why it might be expected.** All three first-order integrators have an energy error of order
-`h` per unit time on a system with velocity-dependent (Coriolis and centrifugal) forces, and
-nothing fixes its sign. The suite measures first-order convergence of the energy error for all
-three (case `double_pendulum_energy`), so the method is behaving as a first-order method. A
-first-order scheme that linearises the velocity dependence is not guaranteed to be dissipative.
+**Isolation.** The documentation gives the update rule for this integrator (Computation >
+Numerical integration, eq. 6): `v+ = v + h (M + h D)^-1 M a`, with `D` the velocity derivative of
+the forces, here of the Coriolis and centrifugal terms. That rule was implemented independently
+on the equations of motion derived in `docs/DERIVATIONS.md` D6
+(`DoublePendulum.first_order_step`). MuJoCo's trajectory matches it to 1e-10 over 5000 steps, for
+`implicit` and for `Euler` (test `test_mujoco_matches_documented_first_order_updates`), and the
+independent implementation shows the same energy gain. So MuJoCo computes exactly what it
+documents; the energy gain belongs to the scheme.
 
-**Why it is listed anyway.**
+**Why it is still worth knowing.**
 
-- The direction matters in practice. A drift down looks like mild numerical damping; a drift up
-  ends in divergence, on a passive system with no stiff forces, at a timestep that is otherwise
-  comfortable (the fastest small-oscillation period of this model is about 0.74 s, 740 steps).
-- It is the opposite of what the documentation describes for its own example. The section
-  Computation > Choosing timestep and integrator says that a multi-link pendulum example diverges
-  quickly under `Euler` or `implicitfast` and that `implicit` loses energy on it. On the model
-  here the signs are the other way round. The documentation's statement is about a different
-  model, which was not run here, so this is a contrast, not a contradiction.
-- The same section recommends `implicit` over `implicitfast` precisely for multi-link pendula.
+- All three first-order integrators have an energy error of order `h` per unit time on a system
+  with velocity-dependent forces, and nothing fixes its sign. A drift down looks like mild
+  numerical damping. A drift up ends in divergence, here on a passive system with no stiff forces
+  at a timestep that is otherwise comfortable (the fastest small-oscillation period of this model
+  is about 0.74 s, 740 steps).
+- The documentation's guidance points the other way for its own example. The section
+  Computation > Choosing timestep and integrator describes `implicit` as having a benefit over
+  `implicitfast` for coupled rotational systems such as multi-link pendula, and says that an
+  example pendulum model diverges under `Euler` or
+  `implicitfast` and loses energy under `implicit`. On the model here the signs are reversed.
+  That statement is about a different model, which was not run here, so this is a contrast, not a
+  contradiction. A user should not assume `implicit` is the dissipative choice.
 
 **What was not checked.** Whether the sign depends on the mass distribution or the joint layout;
-other versions of MuJoCo on this model; the documentation's own example model; the `discrete`
-integrator.
+the documentation's own example model; models with joint damping; the `discrete` integrator. The
+same gain appears under MuJoCo 3.17.0.
 
 ## 2. Under MuJoCo 3.17.0, RK4 is second-order for the rotation of a free body
 
@@ -106,14 +117,19 @@ fourth-order method should. At `h = 1 ms` the drift is 2.1e-7 against 2.2e-13. E
 in the suite gives the same verdict under both versions, including RK4 on hinge joints, where
 3.17.0 is fourth-order.
 
-**Reading.** The behaviour in 4.1.0 is the expected one, so if this was a defect it is no longer
-present in the current release. It is recorded because anyone comparing results across the two
-versions, or pinned to Python 3.10, will see a difference of six orders of magnitude in this
+**Status: known and fixed upstream.** The MuJoCo changelog for version 4.0.0 states that RK4 is
+now fourth-order accurate for the orientations of ball and free joints, and that orientations
+previously converged only at second order because the stage angular velocities were combined
+without the Runge-Kutta-Munthe-Kaas correction
+([doc/changelog.rst](https://github.com/google-deepmind/mujoco/blob/main/doc/changelog.rst)).
+The suite found the difference without knowing about that entry, which is some evidence that the
+order tests do their job. It is recorded because anyone pinned to Python 3.10, or comparing
+results across the two versions, will see a difference of six orders of magnitude in this
 quantity.
 
-**What was not checked.** Versions between 3.17.0 and 4.1.0, the changelog, and ball joints.
+**What was not checked.** Ball joints; versions other than 3.17.0 and 4.1.0.
 
-## Looked at and judged not to be issues
+## 3. Smaller items, all documented behaviour
 
 - **A sliding contact lifts off and hops.** Cause derived in `docs/DERIVATIONS.md` D8 and matched
   by the engine to round-off. It follows from the convex contact model, whose violation of

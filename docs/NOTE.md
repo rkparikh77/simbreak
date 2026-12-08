@@ -34,13 +34,17 @@ elliptic cone at `h = 1 ms` for contact cases. The sweep covers `h` from 0.25 to
 integrators, plus 2.5 to 40 ms for RK4, and contact variants (cone type, `impratio`, `solref`,
 `solimp`, solver, iterations): 603 rows in all.
 
-Reproduce everything below:
+Reproduce everything below from a clone of the repository (the package is not on PyPI at the
+time of writing):
 
 ```
-pip install simbreak            # or: pip install -e ".[test]" in a clone
-simbreak run                    # 4 to 5 minutes; writes results/results.json
-simbreak report                 # writes results/REPORT.md and results/plots/
-python scripts/headline.py      # prints every number quoted in this note
+pip install -e ".[test]"              # if imports fail afterwards, prefix commands with PYTHONPATH=src
+simbreak run                          # 4 to 5 minutes; writes results/results.json
+simbreak report                       # writes results/REPORT.md and results/plots/
+python scripts/headline.py            # numbers taken from results.json (sections 3.1 to 3.4)
+python scripts/fig_energy_drift.py    # Figure 1 and the energy-drift numbers in section 3.2
+python scripts/repro_rk4_free_body.py # the version comparison in section 5
+pytest -q                             # two numbers below are test assertions and are marked so
 ```
 
 All runs but one are deterministic, so they carry no sampling interval: the same command gives
@@ -62,7 +66,7 @@ report-only). Over all swept settings 337 of 586 scored rows pass. The full tabl
 | Projectile height after 1 s | RK4, every `h` up to 40 ms | at most 4.7e-14 |
 | Projectile height deficit, Euler family | `h = 1 ms` | 4.905 mm, equal to `g T h / 2` to 1e-9 |
 | Normal force of MuJoCo's contact model on a sliding block | any integrator | 1.3e-15 |
-| Three Euler-family integrators on a single pendulum | `h = 1 ms`, 5 s | same trajectory to 1e-9 |
+| Three Euler-family integrators on a single pendulum | `h = 1 ms`, 5 s | same trajectory to 1e-9 (test assertion) |
 
 With RK4 at 1 ms the smooth cases are at or near round-off: pendulum period 2.7e-13, pendulum
 energy over 100 periods 2.3e-12, symmetric-top precession 3.2e-13, angular momentum of an
@@ -79,8 +83,10 @@ Overview > Softness and slip; Modeling > Solver parameters).
 `Euler`, `implicit` and `implicitfast` converge at measured order 1.00 (range 0.99 to 1.01) in
 every state-like quantity: pendulum angle, double-pendulum angle and energy, angular momentum and
 rotational energy of a free body, damped frequency and decay rate of a spring. At `h = 1 ms` the
-errors are 0.05% to 1.3%. RK4 converges at order 3.7 to 4.2 in most quantities and faster (4.6 to
-5.6) in pendulum energy, pendulum period and the double-pendulum cases at `T = 2 s`.
+errors are 0.05% to 1.3%. RK4 converges at order 3.7 to 4.2 in most quantities. It is faster in
+pendulum energy (4.96; order 5 is what D14 derives for a linear oscillator), in the
+double-pendulum cases at `T = 2 s` (4.6 and 4.8; 3.8 at `T = 1 s`), and in the pendulum period at
+amplitude 2 rad (5.60). The last is not explained: at amplitude 0.1 rad the period order is 3.99.
 
 Two things are better than first order for the Euler family, and both follow from its being the
 leapfrog scheme in disguise (D5): the period of a pendulum released from rest converges at order
@@ -96,10 +102,13 @@ That protection disappears as soon as there are velocity-dependent forces.
 On an undamped double pendulum at `h = 1 ms`, `Euler` and `implicitfast` (identical here) have
 lost 31% of the energy after 50 s and 75% after 200 s. `implicit` gains energy and the simulation
 diverges at about 133 s. At `h = 0.25 ms` the same drifts are slower (down 23%, up 41% at 200 s)
-but have not gone away. RK4 holds the energy to within 1e-6 over 80 s (this is a test). The
+but have not gone away. RK4 holds the energy to within 1e-6 over 80 s (a test assertion). The
 first-order convergence in `h` is exactly as expected; what is easy to miss is that the error
-accumulates in time and that its sign differs between integrators. This item is described
-neutrally, with a stand-alone reproduction, in
+accumulates in time and that its sign differs between integrators. This is a property of the
+methods, not of MuJoCo's implementation of them: our own implementation of the update rules that
+the documentation states (Computation > Numerical integration, eq. 3 and 6), applied to the
+derived equations, gives the same trajectory to 1e-10 over 5000 steps (a test assertion) and the
+same drift. A stand-alone reproduction is in
 [POSSIBLE_ISSUES.md](https://github.com/rkparikh77/simbreak/blob/main/docs/POSSIBLE_ISSUES.md).
 
 The consequence for a chaotic system is in the last two cases. The largest Lyapunov exponent of
@@ -163,15 +172,17 @@ Of 19 predictions written before running, 14 were confirmed, 4 partly refuted an
 refuted one (sliding acceleration within 1%) led to finding 4 above. The partly refuted ones were
 my errors about numerical analysis, not surprises about MuJoCo: RK4's energy error is order 5,
 not 4; the Euler frequency error is first order once there is damping; `Euler` and `implicitfast`
-coincide on a double pendulum; and restitution error is not proportional to `h`. Details are in
-PREDICTIONS.md.
+coincide on a double pendulum; and restitution error is not proportional to `h`. After the
+results, two order bands were changed in the code (RK4 upper bound, Euler spring frequency), and
+cases and variants were added; PREDICTIONS.md lists each change.
 
 ## 5. Limitations
 
 - One engine and one machine. The numbers are for MuJoCo 4.1.0. The test suite was also run
   under Python 3.10, where pip installs MuJoCo 3.17.0: every verdict is the same except one. Under
   3.17.0, RK4 conserves the angular momentum of a free body at order 2.00 instead of 4.00 (drift
-  2.1e-7 instead of 2.2e-13 at 1 ms). `python scripts/repro_rk4_free_body.py`
+  2.1e-7 instead of 2.2e-13 at 1 ms). The MuJoCo 4.0.0 changelog records this as a fix.
+  `python scripts/repro_rk4_free_body.py`
 - The friction and soft-contact formulas are for a single point contact with constant impedance.
   Real models have many contacts and the default, depth-dependent impedance; only the resting
   depth was checked with the default `solimp`.
@@ -189,8 +200,9 @@ PREDICTIONS.md.
 
 - Not that MuJoCo is inaccurate. At sensible settings every smooth case is at round-off with RK4,
   and every contact case matches the documented model.
-- Not that `implicit` is unsafe in general. It was observed to gain energy on one undamped model.
-  Models with joint damping, which is most robot models, were not tested for this.
+- Not that `implicit` is unsafe in general, or that MuJoCo implements it wrongly. The scheme, as
+  documented, gains energy on one undamped model. Models with joint damping, which is most robot
+  models, were not tested for this.
 - Not that sliding friction is wrong. Its time average is right to 0.2%; its instantaneous normal
   force is not what a rigid model would give.
 - Not that these numbers transfer to other engines, to other MuJoCo versions, or to physical

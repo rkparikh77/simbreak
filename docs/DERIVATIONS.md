@@ -566,8 +566,14 @@ the damped frequency; that was wrong.)
 
 **Energy drift of RK4.** For $c = 0$, $|R(iy)|^2 = 1 - y^6/72 + \dots$ means the amplitude shrinks
 by a factor $1 - (h\omega)^6/144$ per step, i.e. the energy decays at a rate $\propto h^5$ per unit
-time, one order better than RK4's fourth-order phase error. Quantities that do not see the phase
-error (energy, and to a lesser extent the period) can therefore converge faster than order 4.
+time. The phase is $\arg R(iy) = y - y^5/120 + \dots$, a relative frequency error of
+$(h\omega)^4/120$: fourth order. So for a linear oscillator the energy converges at order 5 and
+the frequency at order 4. This is derived for the linear case only. The measured pendulum energy
+order (4.96) and small-amplitude period order (3.99, with the error at $h = 40$ ms equal to
+$(h\omega_0)^4/120$) agree with it. At large amplitude the measured period order over the swept
+steps is higher (5.0 to 5.6), which is *not derived here*; it is consistent with the period error
+there being dominated by the order-5 amplitude decay, since the period of a pendulum depends
+strongly on amplitude near the top, but that explanation was not tested.
 
 **Bias of the measurement.** The suite calls a run unstable when $|x|$ exceeds 10 times its
 initial value within 5000 steps. For undamped symplectic Euler the map conserves
