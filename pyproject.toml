@@ -1,0 +1,31 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "simbreak"
+version = "0.1.0"
+description = "Conformance suite that compares the MuJoCo physics simulator with closed-form classical mechanics, per integrator, timestep and contact setting."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Rahil Parikh" }]
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.22", "scipy>=1.8", "mujoco>=3.2", "matplotlib>=3.5"]
+keywords = ["mujoco", "physics simulation", "verification", "numerical integration", "contact", "classical mechanics", "robotics", "reproducibility"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Science/Research",
+  "Programming Language :: Python :: 3",
+  "Topic :: Scientific/Engineering :: Physics",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=7"]
+
+[project.scripts]
+simbreak = "simbreak.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/rkparikh77/simbreak"
+Issues = "https://github.com/rkparikh77/simbreak/issues"

@@ -1,0 +1,9 @@
+<mujoco model="pendulum">
+  <!-- Mass 1 at distance 1 below a frictionless hinge, central inertia 0.01: J = 1.01 about the hinge. -->
+  <worldbody>
+    <body name="bob">
+      <joint name="hinge" type="hinge" axis="0 1 0"/>
+      <inertial pos="0 0 -1" mass="1" diaginertia="0.01 0.01 0.01"/>
+    </body>
+  </worldbody>
+</mujoco>

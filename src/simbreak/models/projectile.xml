@@ -1,0 +1,9 @@
+<mujoco model="projectile">
+  <!-- A free rigid body with explicit inertia and no geoms: nothing can collide. -->
+  <worldbody>
+    <body name="body">
+      <freejoint/>
+      <inertial pos="0 0 0" mass="2" diaginertia="1 2 3"/>
+    </body>
+  </worldbody>
+</mujoco>

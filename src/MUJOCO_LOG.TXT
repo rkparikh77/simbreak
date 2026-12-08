@@ -1,0 +1,8 @@
+WARNING Mon Dec  7 20:35:44 2026: Nan, Inf or huge value in QACC at DOF 0. The simulation is unstable. Time = 14.6544.
+
+WARNING Mon Dec  7 20:39:01 2026: Nan, Inf or huge value in QACC at DOF 0. The simulation is unstable. Time = 265.4670.
+
+WARNING Mon Dec  7 20:39:59 2026: Nan, Inf or huge value in QACC at DOF 1. The simulation is unstable. Time = 49.8450.
+
+WARNING Mon Dec  7 20:40:08 2026: Nan, Inf or huge value in QACC at DOF 0. The simulation is unstable. Time = 136.8850.
+

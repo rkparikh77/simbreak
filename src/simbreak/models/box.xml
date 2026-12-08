@@ -1,0 +1,13 @@
+<mujoco model="resting_box">
+  <!-- A box on a plane: four contact points share the load. -->
+  <default>
+    <geom solref="0.02 1" solimp="0.9 0.9 0.001 0.5 2"/>
+  </default>
+  <worldbody>
+    <geom name="floor" type="plane" size="5 5 0.1"/>
+    <body name="box" pos="0 0 0.05">
+      <freejoint/>
+      <geom name="box" type="box" size="0.1 0.1 0.05" mass="1"/>
+    </body>
+  </worldbody>
+</mujoco>

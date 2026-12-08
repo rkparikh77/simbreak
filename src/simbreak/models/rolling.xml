@@ -1,0 +1,13 @@
+<mujoco model="rolling_sphere">
+  <!-- Uniform solid sphere, m = 1, r = 0.1, free to roll on a plane. -->
+  <default>
+    <geom friction="1" condim="3"/>
+  </default>
+  <worldbody>
+    <geom name="floor" type="plane" size="50 50 0.1"/>
+    <body name="ball" pos="0 0 0.1">
+      <freejoint/>
+      <geom name="ball" type="sphere" size="0.1" mass="1"/>
+    </body>
+  </worldbody>
+</mujoco>

@@ -1,0 +1,10 @@
+<mujoco model="mass_spring_damper">
+  <!-- m = 1, k = 100, c = 2 (damping ratio 0.1). The cases overwrite c. -->
+  <option gravity="0 0 0"/>
+  <worldbody>
+    <body name="mass">
+      <joint name="slide" type="slide" axis="1 0 0" stiffness="100" damping="2"/>
+      <inertial pos="0 0 0" mass="1" diaginertia="0.01 0.01 0.01"/>
+    </body>
+  </worldbody>
+</mujoco>

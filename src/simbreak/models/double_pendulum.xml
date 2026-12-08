@@ -1,0 +1,14 @@
+<mujoco model="double_pendulum">
+  <!-- Link 1: m=1, centre of mass 0.5 below hinge 1, central inertia 0.02, hinge 2 at 1.0.
+       Link 2: m=0.5, centre of mass 0.4 below hinge 2, central inertia 0.01. -->
+  <worldbody>
+    <body name="link1">
+      <joint name="hinge1" type="hinge" axis="0 1 0"/>
+      <inertial pos="0 0 -0.5" mass="1" diaginertia="0.02 0.02 0.02"/>
+      <body name="link2" pos="0 0 -1">
+        <joint name="hinge2" type="hinge" axis="0 1 0"/>
+        <inertial pos="0 0 -0.4" mass="0.5" diaginertia="0.01 0.01 0.01"/>
+      </body>
+    </body>
+  </worldbody>
+</mujoco>

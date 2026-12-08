@@ -1,0 +1,16 @@
+<mujoco model="point_contact">
+  <!-- A sphere on three slide joints: it cannot rotate and touches the plane at one point,
+       so it is a point mass with a single contact. Joint z = 0 means just touching. -->
+  <default>
+    <geom friction="0.5" solref="0.02 1" solimp="0.9 0.9 0.001 0.5 2" condim="3"/>
+  </default>
+  <worldbody>
+    <geom name="floor" type="plane" size="50 50 0.1"/>
+    <body name="block" pos="0 0 0.1">
+      <joint name="x" type="slide" axis="1 0 0"/>
+      <joint name="y" type="slide" axis="0 1 0"/>
+      <joint name="z" type="slide" axis="0 0 1"/>
+      <geom name="ball" type="sphere" size="0.1" mass="1"/>
+    </body>
+  </worldbody>
+</mujoco>

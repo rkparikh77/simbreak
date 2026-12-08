@@ -1,0 +1,26 @@
+<mujoco model="stack5">
+  <!-- Five 1 kg boxes, each offset 5 mm sideways from its neighbours. Default contact parameters. -->
+  <worldbody>
+    <geom name="floor" type="plane" size="5 5 0.1"/>
+    <body name="box0" pos="0.005 0 0.05">
+      <freejoint/>
+      <geom name="box0" type="box" size="0.1 0.1 0.05" mass="1"/>
+    </body>
+    <body name="box1" pos="-0.005 0 0.15">
+      <freejoint/>
+      <geom name="box1" type="box" size="0.1 0.1 0.05" mass="1"/>
+    </body>
+    <body name="box2" pos="0.005 0 0.25">
+      <freejoint/>
+      <geom name="box2" type="box" size="0.1 0.1 0.05" mass="1"/>
+    </body>
+    <body name="box3" pos="-0.005 0 0.35">
+      <freejoint/>
+      <geom name="box3" type="box" size="0.1 0.1 0.05" mass="1"/>
+    </body>
+    <body name="box4" pos="0.005 0 0.45">
+      <freejoint/>
+      <geom name="box4" type="box" size="0.1 0.1 0.05" mass="1"/>
+    </body>
+  </worldbody>
+</mujoco>
