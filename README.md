@@ -117,7 +117,7 @@ From `simbreak run` on this machine. The numbers below are printed by
 pip install simbreak
 ```
 
-(Once published. Until then, from a clone: `pip install -e ".[test]"`.) Requires Python 3.10 or later, `mujoco`, `numpy`,
+Requires Python 3.10 or later, `mujoco`, `numpy`,
 `scipy` and `matplotlib`. MuJoCo 4.x needs Python 3.11 or later; on Python 3.10 pip installs
 MuJoCo 3.x.
 
