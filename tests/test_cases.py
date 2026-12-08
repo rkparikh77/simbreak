@@ -17,6 +17,10 @@ KNOWN_DEPARTURES = {
     "incline_acceleration": "a sliding point contact hops (D8), so a 0.5 s window is off by 1-9%",
 }
 SCORED = [n for n, c in CASES.items() if c.tolerance is not None]
+# Version difference, verified on exactly two releases (docs/POSSIBLE_ISSUES.md, item 2): under
+# MuJoCo 3.17.0, which is what pip installs on Python 3.10, RK4 conserves the angular momentum of
+# a free body at order 2; under 4.1.0 at order 4. The major version is used as the switch.
+RK4_FREE_BODY_SECOND_ORDER = int(mujoco.__version__.split(".")[0]) < 4
 
 
 @pytest.fixture(scope="module", autouse=True)
@@ -29,7 +33,9 @@ def quiet_divergence():
 @pytest.mark.parametrize("name", SCORED)
 def test_meets_tolerance_at_recommended_setting(name):
     r = run_setting(CASES[name], CASES[name].recommended)
-    if name in KNOWN_DEPARTURES:
+    if name == "free_angular_momentum" and RK4_FREE_BODY_SECOND_ORDER:
+        assert r["passed"] is False and 1e-8 < r["error"] < 1e-6
+    elif name in KNOWN_DEPARTURES:
         assert r["passed"] is False, f"{name} now passes: update KNOWN_DEPARTURES and docs/NOTE.md"
         assert r["error"] < 0.15  # a bounded departure, not a blow-up
     else:
@@ -42,10 +48,13 @@ ORDER_CASES = [n for n, c in CASES.items() if c.orders]
 @pytest.mark.parametrize("name", ORDER_CASES)
 def test_convergence_order_within_band(name):
     case = CASES[name]
-    main = [s for s in case.sweep if s.variant == case.sweep[0].variant]
+    # reduced grid to keep the suite short: steps of 1 ms and above (`simbreak run` does them all)
+    main = [s for s in case.sweep if s.variant == case.sweep[0].variant and s.timestep >= 1e-3]
     orders = {o["integrator"]: o["order"] for o in measured_orders(run_case(case, settings=main))
               if o["variant"] == case.sweep[0].variant}
     for integ, (theory, low, high) in case.orders.items():
+        if (name, integ) == ("free_angular_momentum", "RK4") and RK4_FREE_BODY_SECOND_ORDER:
+            theory, low, high = 2, 1.7, 2.3
         assert orders[integ] is not None, f"{name}/{integ}: too few points above round-off"
         assert low <= orders[integ] <= high, f"{name}/{integ}: order {orders[integ]:.2f}, theory {theory}"
 

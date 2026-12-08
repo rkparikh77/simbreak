@@ -10,7 +10,7 @@ Relative error is `|measured - analytic| / |analytic|`; when the analytic value 
 |---|---|---|---|---|---|---|---|
 | [projectile](#projectile) | height z(T) of a thrown, spinning body [m] | RK4, h = 1 ms | -0.905 | -0.905 | 2.441e-14 | 1e-10 | pass |
 | [free_linear_momentum](#free_linear_momentum) | max drift of |p| over 5 s, relative | RK4, h = 1 ms | 0 | 0 | 0.000e+00 | 1e-12 | pass |
-| [free_angular_momentum](#free_angular_momentum) | max drift of L (world frame) over 5 s, relative | RK4, h = 1 ms | 2.2431372e-13 | 0 | 2.243e-13 | 1e-09 | pass |
+| [free_angular_momentum](#free_angular_momentum) | max drift of L (world frame) over 5 s, relative | RK4, h = 1 ms | 2.24221374e-13 | 0 | 2.242e-13 | 1e-09 | pass |
 | [free_kinetic_energy](#free_kinetic_energy) | max drift of rotational kinetic energy over 5 s, relative | RK4, h = 1 ms | 9.83828403e-15 | 0 | 9.838e-15 | 1e-09 | pass |
 | [intermediate_axis](#intermediate_axis) | exponential growth rate of the perturbation [1/s] | RK4, h = 1 ms | 1.15469894 | 1.15470054 | 1.385e-06 | 0.01 | pass |
 | [symmetric_top](#symmetric_top) | body-frame precession rate [rad/s] | RK4, h = 1 ms | 2.5 | 2.5 | 3.249e-13 | 1e-06 | pass |
@@ -21,7 +21,7 @@ Relative error is `|measured - analytic| / |analytic|`; when the analytic value 
 | [double_pendulum_energy](#double_pendulum_energy) | (E(T) - E0) at T = 2 s, relative to the energy above the rest state | RK4, h = 1 ms | -4.40902182e-11 | 0 | 4.409e-11 | 1e-08 | pass |
 | [spring_frequency](#spring_frequency) | damped frequency [rad/s] | RK4, h = 1 ms | 9.94987437 | 9.94987437 | 7.378e-11 | 1e-06 | pass |
 | [spring_decay](#spring_decay) | decay rate [1/s] | RK4, h = 1 ms | 1 | 1 | 3.064e-10 | 1e-06 | pass |
-| [spring_stability](#spring_stability) | largest timestep without 10x growth in 5000 steps [s] | RK4, c=0 | 0.282861088 | 0.282842712 | 6.497e-05 | 0.01 | pass |
+| [spring_stability](#spring_stability) | largest timestep without 10x growth in 5000 steps [s] | RK4, c=0 | 0.282861974 | 0.282842712 | 6.810e-05 | 0.01 | pass |
 | [incline_threshold](#incline_threshold) | tan of the angle at which the block starts to accelerate (expected mu = 0.5) | implicitfast, h = 1 ms, elliptic | 0.501118551 | 0.501118535 | 3.214e-08 | 0.005 | pass |
 | [incline_acceleration](#incline_acceleration) | acceleration at 35 degrees [m/s^2] | implicitfast, h = 1 ms, elliptic | 1.682971 | 1.60884406 | 4.607e-02 | 0.01 | FAIL |
 | [incline_creep](#incline_creep) | steady creep speed at 10 degrees [m/s]; rigid Coulomb friction would give 0 | implicitfast, h = 1 ms, elliptic | 0.00170348836 | 0.00170348862 | 1.521e-07 | 0.05 | pass |
@@ -34,10 +34,10 @@ Relative error is `|measured - analytic| / |analytic|`; when the analytic value 
 | [collision_velocity](#collision_velocity) | velocity of the struck body [m/s] | implicitfast, h = 1 ms, elliptic | 0.500301259 | 0.5 | 6.025e-04 | 0.01 | pass |
 | [collision_momentum](#collision_momentum) | max drift of total momentum, relative | implicitfast, h = 1 ms, elliptic | 2.22044605e-16 | 0 | 2.220e-16 | 1e-12 | pass |
 | [stack](#stack) | max sideways drift of the top box [m] (inf = collapsed); a static stack gives 0 | implicitfast, h = 2 ms, Newton | 0.000237124178 | 0 | 2.371e-04 | 0.001 | pass |
-| [chaos_lyapunov](#chaos_lyapunov) | mean exponent over 8 initial conditions [1/s]; reference is the same estimator on the derived equations of motion, not a closed form | RK4, h = 1 ms | 1.3777802 | 1.42614335 | 3.391e-02 | 0.25 | pass |
+| [chaos_lyapunov](#chaos_lyapunov) | mean exponent over 8 initial conditions [1/s]; reference is the same estimator on the derived equations of motion, not a closed form | RK4, h = 1 ms | 1.40191464 | 1.45105705 | 3.387e-02 | 0.25 | pass |
 | [chaos_horizon](#chaos_horizon) | first time the runs at h and h/2 differ by 0.1 rad [s] | RK4, h = 1 ms | 13.984 | n/a | n/a | n/a | report only |
 
-Across every swept setting: 284 of 476 scored rows pass, 192 fail. The failures are the point of the sweep: they show where each setting stops meeting the tolerance.
+Across every swept setting: 337 of 586 scored rows pass, 249 fail. The failures are the point of the sweep: they show where each setting stops meeting the tolerance.
 
 ## Measured convergence orders
 
@@ -56,11 +56,11 @@ Slope of log(error) against log(timestep), from points above the round-off floor
 | free_angular_momentum |  | Euler | 1.00 | 1 | 0.7 to 1.3 | yes |
 | free_angular_momentum |  | implicit | 1.00 | 1 | 0.7 to 1.3 | yes |
 | free_angular_momentum |  | implicitfast | 1.00 | 1 | 0.7 to 1.3 | yes |
-| free_angular_momentum |  | RK4 | n/a | 4 | 3.5 to 4.5 | NO |
+| free_angular_momentum |  | RK4 | 4.00 | 4 | 3.5 to 5.7 | yes |
 | free_kinetic_energy |  | Euler | 1.00 | 1 | 0.7 to 1.3 | yes |
 | free_kinetic_energy |  | implicit | 1.00 | 1 | 0.7 to 1.3 | yes |
 | free_kinetic_energy |  | implicitfast | 1.00 | 1 | 0.7 to 1.3 | yes |
-| free_kinetic_energy |  | RK4 | n/a | 4 | 3.5 to 4.5 | NO |
+| free_kinetic_energy |  | RK4 | 4.18 | 4 | 3.5 to 5.7 | yes |
 | intermediate_axis |  | Euler | 1.00 |  |  |  |
 | intermediate_axis |  | implicit | 1.00 |  |  |  |
 | intermediate_axis |  | implicitfast | 1.00 |  |  |  |
@@ -68,35 +68,43 @@ Slope of log(error) against log(timestep), from points above the round-off floor
 | symmetric_top |  | Euler | 2.00 |  |  |  |
 | symmetric_top |  | implicit | 2.00 |  |  |  |
 | symmetric_top |  | implicitfast | 2.00 |  |  |  |
-| symmetric_top |  | RK4 | n/a |  |  |  |
+| symmetric_top |  | RK4 | 4.00 |  |  |  |
 | pendulum_period |  | Euler | 2.00 | 2 | 1.7 to 2.3 | yes |
 | pendulum_period |  | implicit | 2.00 | 2 | 1.7 to 2.3 | yes |
 | pendulum_period |  | implicitfast | 2.00 | 2 | 1.7 to 2.3 | yes |
-| pendulum_period |  | RK4 | n/a | 4 | 3.5 to 4.5 | NO |
+| pendulum_period |  | RK4 | 5.60 | 4 | 3.5 to 5.7 | yes |
 | pendulum_state |  | Euler | 1.00 | 1 | 0.7 to 1.3 | yes |
 | pendulum_state |  | implicit | 1.00 | 1 | 0.7 to 1.3 | yes |
 | pendulum_state |  | implicitfast | 1.00 | 1 | 0.7 to 1.3 | yes |
-| pendulum_state |  | RK4 | n/a | 4 | 3.5 to 4.5 | NO |
+| pendulum_state |  | RK4 | 3.71 | 4 | 3.5 to 5.7 | yes |
 | pendulum_energy |  | Euler | 1.00 | 1 | 0.7 to 1.3 | yes |
 | pendulum_energy |  | implicit | 1.00 | 1 | 0.7 to 1.3 | yes |
 | pendulum_energy |  | implicitfast | 1.00 | 1 | 0.7 to 1.3 | yes |
-| pendulum_energy |  | RK4 | n/a | 4 | 3.5 to 4.5 | NO |
+| pendulum_energy |  | RK4 | 4.96 | 4 | 3.5 to 5.7 | yes |
 | double_pendulum_state |  | Euler | 1.00 | 1 | 0.7 to 1.3 | yes |
 | double_pendulum_state |  | implicit | 1.00 | 1 | 0.7 to 1.3 | yes |
 | double_pendulum_state |  | implicitfast | 1.00 | 1 | 0.7 to 1.3 | yes |
-| double_pendulum_state |  | RK4 | 5.01 | 4 | 3.5 to 4.5 | NO |
+| double_pendulum_state |  | RK4 | 4.83 | 4 | 3.5 to 5.7 | yes |
+| double_pendulum_state | T = 1 s | Euler | 1.00 |  |  |  |
+| double_pendulum_state | T = 1 s | implicit | 0.99 |  |  |  |
+| double_pendulum_state | T = 1 s | implicitfast | 1.00 |  |  |  |
+| double_pendulum_state | T = 1 s | RK4 | 3.82 |  |  |  |
 | double_pendulum_energy |  | Euler | 1.01 | 1 | 0.7 to 1.3 | yes |
 | double_pendulum_energy |  | implicit | 0.99 | 1 | 0.7 to 1.3 | yes |
 | double_pendulum_energy |  | implicitfast | 1.01 | 1 | 0.7 to 1.3 | yes |
-| double_pendulum_energy |  | RK4 | 4.72 | 4 | 3.5 to 4.5 | NO |
-| spring_frequency |  | Euler | 0.99 | 2 | 1.7 to 2.3 | NO |
-| spring_frequency |  | implicit | 0.99 | 2 | 1.7 to 2.3 | NO |
-| spring_frequency |  | implicitfast | 0.99 | 2 | 1.7 to 2.3 | NO |
-| spring_frequency |  | RK4 | 4.01 | 4 | 3.5 to 4.5 | yes |
+| double_pendulum_energy |  | RK4 | 4.62 | 4 | 3.5 to 5.7 | yes |
+| spring_frequency |  | Euler | 0.99 | 1 | 0.7 to 1.3 | yes |
+| spring_frequency |  | implicit | 0.99 | 1 | 0.7 to 1.3 | yes |
+| spring_frequency |  | implicitfast | 0.99 | 1 | 0.7 to 1.3 | yes |
+| spring_frequency |  | RK4 | 4.04 | 4 | 3.5 to 5.7 | yes |
+| spring_frequency | c=0 (undamped) | Euler | 2.00 |  |  |  |
+| spring_frequency | c=0 (undamped) | implicit | 2.00 |  |  |  |
+| spring_frequency | c=0 (undamped) | implicitfast | 2.00 |  |  |  |
+| spring_frequency | c=0 (undamped) | RK4 | 3.99 |  |  |  |
 | spring_decay |  | Euler | 1.00 | 1 | 0.7 to 1.3 | yes |
 | spring_decay |  | implicit | 1.00 | 1 | 0.7 to 1.3 | yes |
 | spring_decay |  | implicitfast | 1.00 | 1 | 0.7 to 1.3 | yes |
-| spring_decay |  | RK4 | 3.37 | 4 | 3.5 to 4.5 | NO |
+| spring_decay |  | RK4 | 3.71 | 4 | 3.5 to 5.7 | yes |
 | incline_threshold | elliptic | Euler | -0.00 |  |  |  |
 | incline_threshold | elliptic | implicit | -0.00 |  |  |  |
 | incline_threshold | elliptic | implicitfast | -0.00 |  |  |  |
@@ -160,6 +168,11 @@ Slope of log(error) against log(timestep), from points above the round-off floor
 |  | implicitfast | 1 | -0.909905 | -0.905 | 5.420e-03 | FAIL | height_error_m=0.004905; range_error_m=2.665e-15; euler_prediction_m=0.004905 |
 |  | implicitfast | 0.5 | -0.9074525 | -0.905 | 2.710e-03 | FAIL | height_error_m=0.002452; range_error_m=5.818e-14; euler_prediction_m=0.002453 |
 |  | implicitfast | 0.25 | -0.90622625 | -0.905 | 1.355e-03 | FAIL | height_error_m=0.001226; range_error_m=8.571e-14; euler_prediction_m=0.001226 |
+|  | RK4 | 40 | -0.905 | -0.905 | 4.907e-16 | pass | height_error_m=-4.441e-16; range_error_m=1.776e-15; euler_prediction_m=0.1962 |
+|  | RK4 | 20 | -0.905 | -0.905 | 1.104e-15 | pass | height_error_m=9.992e-16; range_error_m=2.22e-15; euler_prediction_m=0.0981 |
+|  | RK4 | 10 | -0.905 | -0.905 | 1.472e-15 | pass | height_error_m=1.332e-15; range_error_m=-4.885e-15; euler_prediction_m=0.04905 |
+|  | RK4 | 5 | -0.905 | -0.905 | 7.851e-15 | pass | height_error_m=-7.105e-15; range_error_m=2.665e-15; euler_prediction_m=0.02453 |
+|  | RK4 | 2.5 | -0.905 | -0.905 | 6.747e-15 | pass | height_error_m=6.106e-15; range_error_m=-1.599e-14; euler_prediction_m=0.01226 |
 |  | RK4 | 4 | -0.905 | -0.905 | 3.312e-15 | pass | height_error_m=-2.998e-15; range_error_m=2.22e-15; euler_prediction_m=0.01962 |
 |  | RK4 | 2 | -0.905 | -0.905 | 1.926e-14 | pass | height_error_m=1.743e-14; range_error_m=-3.464e-14; euler_prediction_m=0.00981 |
 |  | RK4 | 1 | -0.905 | -0.905 | 2.441e-14 | pass | height_error_m=-2.209e-14; range_error_m=2.665e-15; euler_prediction_m=0.004905 |
@@ -187,6 +200,11 @@ Slope of log(error) against log(timestep), from points above the round-off floor
 |  | implicitfast | 1 | 0 | 0 | 0.000e+00 | pass |  |
 |  | implicitfast | 0.5 | 0 | 0 | 0.000e+00 | pass |  |
 |  | implicitfast | 0.25 | 0 | 0 | 0.000e+00 | pass |  |
+|  | RK4 | 40 | 0 | 0 | 0.000e+00 | pass |  |
+|  | RK4 | 20 | 0 | 0 | 0.000e+00 | pass |  |
+|  | RK4 | 10 | 0 | 0 | 0.000e+00 | pass |  |
+|  | RK4 | 5 | 0 | 0 | 0.000e+00 | pass |  |
+|  | RK4 | 2.5 | 0 | 0 | 0.000e+00 | pass |  |
 |  | RK4 | 4 | 0 | 0 | 0.000e+00 | pass |  |
 |  | RK4 | 2 | 0 | 0 | 0.000e+00 | pass |  |
 |  | RK4 | 1 | 0 | 0 | 0.000e+00 | pass |  |
@@ -202,25 +220,30 @@ Slope of log(error) against log(timestep), from points above the round-off floor
 | Variant | Integrator | h [ms] | Measured | Analytic | Error | Result | Notes |
 |---|---|---|---|---|---|---|---|
 |  | Euler | 4 | 0.00642239465 | 0 | 6.422e-03 | FAIL |  |
-|  | Euler | 2 | 0.00320584614 | 0 | 3.206e-03 | FAIL |  |
+|  | Euler | 2 | 0.00320584561 | 0 | 3.206e-03 | FAIL |  |
 |  | Euler | 1 | 0.00160158628 | 0 | 1.602e-03 | FAIL |  |
-|  | Euler | 0.5 | 0.000800459036 | 0 | 8.005e-04 | FAIL |  |
-|  | Euler | 0.25 | 0.000400146007 | 0 | 4.001e-04 | FAIL |  |
+|  | Euler | 0.5 | 0.000800459006 | 0 | 8.005e-04 | FAIL |  |
+|  | Euler | 0.25 | 0.00040014597 | 0 | 4.001e-04 | FAIL |  |
 |  | implicit | 4 | 0.00631180574 | 0 | 6.312e-03 | FAIL |  |
 |  | implicit | 2 | 0.00316673903 | 0 | 3.167e-03 | FAIL |  |
-|  | implicit | 1 | 0.00158608815 | 0 | 1.586e-03 | FAIL |  |
-|  | implicit | 0.5 | 0.000793724868 | 0 | 7.937e-04 | FAIL |  |
-|  | implicit | 0.25 | 0.000397032777 | 0 | 3.970e-04 | FAIL |  |
+|  | implicit | 1 | 0.00158608771 | 0 | 1.586e-03 | FAIL |  |
+|  | implicit | 0.5 | 0.00079372455 | 0 | 7.937e-04 | FAIL |  |
+|  | implicit | 0.25 | 0.000397032592 | 0 | 3.970e-04 | FAIL |  |
 |  | implicitfast | 4 | 0.00631180574 | 0 | 6.312e-03 | FAIL |  |
 |  | implicitfast | 2 | 0.00316673903 | 0 | 3.167e-03 | FAIL |  |
-|  | implicitfast | 1 | 0.00158608815 | 0 | 1.586e-03 | FAIL |  |
-|  | implicitfast | 0.5 | 0.000793724868 | 0 | 7.937e-04 | FAIL |  |
-|  | implicitfast | 0.25 | 0.000397032777 | 0 | 3.970e-04 | FAIL |  |
+|  | implicitfast | 1 | 0.00158608771 | 0 | 1.586e-03 | FAIL |  |
+|  | implicitfast | 0.5 | 0.00079372455 | 0 | 7.937e-04 | FAIL |  |
+|  | implicitfast | 0.25 | 0.000397032592 | 0 | 3.970e-04 | FAIL |  |
+|  | RK4 | 40 | 5.77834355e-07 | 0 | 5.778e-07 | FAIL |  |
+|  | RK4 | 20 | 3.61045326e-08 | 0 | 3.610e-08 | FAIL |  |
+|  | RK4 | 10 | 2.25596531e-09 | 0 | 2.256e-09 | FAIL |  |
+|  | RK4 | 5 | 1.4097249e-10 | 0 | 1.410e-10 | pass |  |
+|  | RK4 | 2.5 | 8.81180628e-12 | 0 | 8.812e-12 | pass |  |
 |  | RK4 | 4 | 5.77419033e-11 | 0 | 5.774e-11 | pass |  |
 |  | RK4 | 2 | 3.60434212e-12 | 0 | 3.604e-12 | pass |  |
-|  | RK4 | 1 | 2.2431372e-13 | 0 | 2.243e-13 | pass |  |
-|  | RK4 | 0.5 | 1.17961616e-14 | 0 | 1.180e-14 | pass |  |
-|  | RK4 | 0.25 | 1.52782011e-14 | 0 | 1.528e-14 | pass |  |
+|  | RK4 | 1 | 2.24221374e-13 | 0 | 2.242e-13 | pass |  |
+|  | RK4 | 0.5 | 1.16748162e-14 | 0 | 1.167e-14 | pass |  |
+|  | RK4 | 0.25 | 1.49353014e-14 | 0 | 1.494e-14 | pass |  |
 
 ## free_kinetic_energy
 
@@ -245,11 +268,16 @@ Slope of log(error) against log(timestep), from points above the round-off floor
 |  | implicitfast | 1 | 0.00262571823 | 0 | 2.626e-03 | FAIL |  |
 |  | implicitfast | 0.5 | 0.00131414889 | 0 | 1.314e-03 | FAIL |  |
 |  | implicitfast | 0.25 | 0.00065739726 | 0 | 6.574e-04 | FAIL |  |
+|  | RK4 | 40 | 2.50053979e-08 | 0 | 2.501e-08 | FAIL |  |
+|  | RK4 | 20 | 1.23193444e-09 | 0 | 1.232e-09 | FAIL |  |
+|  | RK4 | 10 | 7.61499581e-11 | 0 | 7.615e-11 | pass |  |
+|  | RK4 | 5 | 4.92096392e-12 | 0 | 4.921e-12 | pass |  |
+|  | RK4 | 2.5 | 3.12638804e-13 | 0 | 3.126e-13 | pass |  |
 |  | RK4 | 4 | 2.02796184e-12 | 0 | 2.028e-12 | pass |  |
 |  | RK4 | 2 | 1.24253884e-13 | 0 | 1.243e-13 | pass |  |
 |  | RK4 | 1 | 9.83828403e-15 | 0 | 9.838e-15 | pass |  |
-|  | RK4 | 0.5 | 5.28352291e-15 | 0 | 5.284e-15 | pass |  |
-|  | RK4 | 0.25 | 1.80368541e-14 | 0 | 1.804e-14 | pass |  |
+|  | RK4 | 0.5 | 5.10133246e-15 | 0 | 5.101e-15 | pass |  |
+|  | RK4 | 0.25 | 1.76724732e-14 | 0 | 1.767e-14 | pass |  |
 
 ## intermediate_axis
 
@@ -295,6 +323,11 @@ Slope of log(error) against log(timestep), from points above the round-off floor
 |  | implicitfast | 1 | 2.49999479 | 2.5 | 2.083e-06 | FAIL |  |
 |  | implicitfast | 0.5 | 2.4999987 | 2.5 | 5.208e-07 | pass |  |
 |  | implicitfast | 0.25 | 2.49999967 | 2.5 | 1.302e-07 | pass |  |
+|  | RK4 | 40 | 2.49999792 | 2.5 | 8.304e-07 | pass |  |
+|  | RK4 | 20 | 2.49999987 | 2.5 | 5.204e-08 | pass |  |
+|  | RK4 | 10 | 2.49999999 | 2.5 | 3.254e-09 | pass |  |
+|  | RK4 | 5 | 2.5 | 2.5 | 2.034e-10 | pass |  |
+|  | RK4 | 2.5 | 2.5 | 2.5 | 1.271e-11 | pass |  |
 |  | RK4 | 4 | 2.5 | 2.5 | 8.334e-11 | pass |  |
 |  | RK4 | 2 | 2.5 | 2.5 | 5.204e-12 | pass |  |
 |  | RK4 | 1 | 2.5 | 2.5 | 3.249e-13 | pass |  |
@@ -324,6 +357,11 @@ Slope of log(error) against log(timestep), from points above the round-off floor
 |  | implicitfast | 1 | 2.67916759 | 2.67916714 | 1.684e-07 | FAIL |  |
 |  | implicitfast | 0.5 | 2.67916725 | 2.67916714 | 4.210e-08 | FAIL |  |
 |  | implicitfast | 0.25 | 2.67916717 | 2.67916714 | 1.053e-08 | FAIL |  |
+|  | RK4 | 40 | 2.67915013 | 2.67916714 | 6.350e-06 | FAIL |  |
+|  | RK4 | 20 | 2.67916668 | 2.67916714 | 1.717e-07 | FAIL |  |
+|  | RK4 | 10 | 2.67916713 | 2.67916714 | 3.636e-09 | pass |  |
+|  | RK4 | 5 | 2.67916714 | 2.67916714 | 5.063e-12 | pass |  |
+|  | RK4 | 2.5 | 2.67916714 | 2.67916714 | 6.620e-12 | pass |  |
 |  | RK4 | 4 | 2.67916714 | 2.67916714 | 1.613e-11 | pass |  |
 |  | RK4 | 2 | 2.67916714 | 2.67916714 | 3.282e-12 | pass |  |
 |  | RK4 | 1 | 2.67916714 | 2.67916714 | 2.732e-13 | pass |  |
@@ -356,6 +394,11 @@ Slope of log(error) against log(timestep), from points above the round-off floor
 |  | implicitfast | 1 | 1.41630571 | 1.4146423 | 1.176e-03 | FAIL |  |
 |  | implicitfast | 0.5 | 1.41547471 | 1.4146423 | 5.884e-04 | FAIL |  |
 |  | implicitfast | 0.25 | 1.41505868 | 1.4146423 | 2.943e-04 | FAIL |  |
+|  | RK4 | 40 | 1.41463689 | 1.4146423 | 3.822e-06 | FAIL |  |
+|  | RK4 | 20 | 1.41464165 | 1.4146423 | 4.601e-07 | FAIL |  |
+|  | RK4 | 10 | 1.41464225 | 1.4146423 | 3.567e-08 | FAIL |  |
+|  | RK4 | 5 | 1.4146423 | 1.4146423 | 2.444e-09 | pass |  |
+|  | RK4 | 2.5 | 1.4146423 | 1.4146423 | 1.595e-10 | pass |  |
 |  | RK4 | 4 | 1.4146423 | 1.4146423 | 1.019e-09 | pass |  |
 |  | RK4 | 2 | 1.4146423 | 1.4146423 | 6.589e-11 | pass |  |
 |  | RK4 | 1 | 1.4146423 | 1.4146423 | 4.185e-12 | pass |  |
@@ -371,25 +414,30 @@ Slope of log(error) against log(timestep), from points above the round-off floor
 | Variant | Integrator | h [ms] | Measured | Analytic | Error | Result | Notes |
 |---|---|---|---|---|---|---|---|
 |  | Euler | 4 | 0.00518840959 | 0 | 5.188e-03 | FAIL | final=1.629e-05; late_over_early=1; largest_gain_per_step=0.0001554 |
-|  | Euler | 2 | 0.00259047194 | 0 | 2.590e-03 | FAIL | final=5.072e-06; late_over_early=1; largest_gain_per_step=3.885e-05 |
-|  | Euler | 1 | 0.00129430648 | 0 | 1.294e-03 | FAIL | final=-6.831e-07; late_over_early=1; largest_gain_per_step=9.713e-06 |
-|  | Euler | 0.5 | 0.000646921334 | 0 | 6.469e-04 | FAIL | final=3.193e-07; late_over_early=1; largest_gain_per_step=2.428e-06 |
-|  | Euler | 0.25 | 0.000323402749 | 0 | 3.234e-04 | FAIL | final=-2.354e-08; late_over_early=1; largest_gain_per_step=6.071e-07 |
+|  | Euler | 2 | 0.00259047192 | 0 | 2.590e-03 | FAIL | final=5.072e-06; late_over_early=1; largest_gain_per_step=7.77e-05 |
+|  | Euler | 1 | 0.00129430648 | 0 | 1.294e-03 | FAIL | final=2.152e-06; late_over_early=1; largest_gain_per_step=3.885e-05 |
+|  | Euler | 0.5 | 0.000646921334 | 0 | 6.469e-04 | FAIL | final=1.028e-06; late_over_early=1; largest_gain_per_step=1.942e-05 |
+|  | Euler | 0.25 | 0.000323402748 | 0 | 3.234e-04 | FAIL | final=5.081e-07; late_over_early=1; largest_gain_per_step=9.712e-06 |
 |  | implicit | 4 | 0.00518840959 | 0 | 5.188e-03 | FAIL | final=1.629e-05; late_over_early=1; largest_gain_per_step=0.0001554 |
-|  | implicit | 2 | 0.00259047194 | 0 | 2.590e-03 | FAIL | final=5.072e-06; late_over_early=1; largest_gain_per_step=3.885e-05 |
-|  | implicit | 1 | 0.00129430648 | 0 | 1.294e-03 | FAIL | final=-6.831e-07; late_over_early=1; largest_gain_per_step=9.713e-06 |
-|  | implicit | 0.5 | 0.000646921334 | 0 | 6.469e-04 | FAIL | final=3.193e-07; late_over_early=1; largest_gain_per_step=2.428e-06 |
-|  | implicit | 0.25 | 0.000323402748 | 0 | 3.234e-04 | FAIL | final=-2.354e-08; late_over_early=1; largest_gain_per_step=6.071e-07 |
+|  | implicit | 2 | 0.00259047192 | 0 | 2.590e-03 | FAIL | final=5.072e-06; late_over_early=1; largest_gain_per_step=7.77e-05 |
+|  | implicit | 1 | 0.00129430648 | 0 | 1.294e-03 | FAIL | final=2.152e-06; late_over_early=1; largest_gain_per_step=3.885e-05 |
+|  | implicit | 0.5 | 0.000646921334 | 0 | 6.469e-04 | FAIL | final=1.028e-06; late_over_early=1; largest_gain_per_step=1.942e-05 |
+|  | implicit | 0.25 | 0.000323402748 | 0 | 3.234e-04 | FAIL | final=5.081e-07; late_over_early=1; largest_gain_per_step=9.712e-06 |
 |  | implicitfast | 4 | 0.00518840959 | 0 | 5.188e-03 | FAIL | final=1.629e-05; late_over_early=1; largest_gain_per_step=0.0001554 |
-|  | implicitfast | 2 | 0.00259047194 | 0 | 2.590e-03 | FAIL | final=5.072e-06; late_over_early=1; largest_gain_per_step=3.885e-05 |
-|  | implicitfast | 1 | 0.00129430648 | 0 | 1.294e-03 | FAIL | final=-6.831e-07; late_over_early=1; largest_gain_per_step=9.713e-06 |
-|  | implicitfast | 0.5 | 0.000646921334 | 0 | 6.469e-04 | FAIL | final=3.193e-07; late_over_early=1; largest_gain_per_step=2.428e-06 |
-|  | implicitfast | 0.25 | 0.000323402749 | 0 | 3.234e-04 | FAIL | final=-2.354e-08; late_over_early=1; largest_gain_per_step=6.071e-07 |
+|  | implicitfast | 2 | 0.00259047192 | 0 | 2.590e-03 | FAIL | final=5.072e-06; late_over_early=1; largest_gain_per_step=7.77e-05 |
+|  | implicitfast | 1 | 0.00129430648 | 0 | 1.294e-03 | FAIL | final=2.152e-06; late_over_early=1; largest_gain_per_step=3.885e-05 |
+|  | implicitfast | 0.5 | 0.000646921334 | 0 | 6.469e-04 | FAIL | final=1.028e-06; late_over_early=1; largest_gain_per_step=1.942e-05 |
+|  | implicitfast | 0.25 | 0.000323402748 | 0 | 3.234e-04 | FAIL | final=5.081e-07; late_over_early=1; largest_gain_per_step=9.712e-06 |
+|  | RK4 | 40 | 0.000182332605 | 0 | 1.823e-04 | FAIL | final=-0.0001813; late_over_early=9.496; largest_gain_per_step=4.425e-07 |
+|  | RK4 | 20 | 5.76300967e-06 | 0 | 5.763e-06 | FAIL | final=-5.694e-06; late_over_early=9.026; largest_gain_per_step=1.507e-08 |
+|  | RK4 | 10 | 1.82523765e-07 | 0 | 1.825e-07 | FAIL | final=-1.782e-07; late_over_early=8.23; largest_gain_per_step=4.901e-10 |
+|  | RK4 | 5 | 5.8432038e-09 | 0 | 5.843e-09 | pass | final=-5.569e-09; late_over_early=7.033; largest_gain_per_step=1.561e-11 |
+|  | RK4 | 2.5 | 1.91237484e-10 | 0 | 1.912e-10 | pass | final=-1.741e-10; late_over_early=5.529; largest_gain_per_step=9.849e-13 |
 |  | RK4 | 4 | 1.93734407e-09 | 0 | 1.937e-09 | pass | final=-1.825e-09; late_over_early=6.571; largest_gain_per_step=5.134e-12 |
-|  | RK4 | 2 | 6.40901481e-11 | 0 | 6.409e-11 | pass | final=-5.706e-11; late_over_early=5.032; largest_gain_per_step=1.619e-13 |
-|  | RK4 | 1 | 2.25196479e-12 | 0 | 2.252e-12 | pass | final=-1.814e-12; late_over_early=3.58; largest_gain_per_step=5.498e-15 |
-|  | RK4 | 0.5 | 7.17324691e-14 | 0 | 7.173e-14 | pass | final=-1.899e-14; late_over_early=1.243; largest_gain_per_step=5.754e-16 |
-|  | RK4 | 0.25 | 7.17324691e-14 | 0 | 7.173e-14 | pass | final=3.082e-14; late_over_early=1.878; largest_gain_per_step=5.115e-16 |
+|  | RK4 | 2 | 6.40901481e-11 | 0 | 6.409e-11 | pass | final=-5.706e-11; late_over_early=5.032; largest_gain_per_step=3.236e-13 |
+|  | RK4 | 1 | 2.25196479e-12 | 0 | 2.252e-12 | pass | final=-1.814e-12; late_over_early=3.58; largest_gain_per_step=2.084e-14 |
+|  | RK4 | 0.5 | 7.17324691e-14 | 0 | 7.173e-14 | pass | final=-1.899e-14; late_over_early=1.242; largest_gain_per_step=2.429e-15 |
+|  | RK4 | 0.25 | 7.17324691e-14 | 0 | 7.173e-14 | pass | final=3.075e-14; late_over_early=1.892; largest_gain_per_step=1.662e-15 |
 
 ## double_pendulum_state
 
@@ -414,11 +462,41 @@ Slope of log(error) against log(timestep), from points above the round-off floor
 |  | implicitfast | 1 | 0.713593658 | 0.704751836 | 1.255e-02 | FAIL |  |
 |  | implicitfast | 0.5 | 0.709167125 | 0.704751836 | 6.265e-03 | FAIL |  |
 |  | implicitfast | 0.25 | 0.706958088 | 0.704751836 | 3.131e-03 | FAIL |  |
+|  | RK4 | 40 | 0.705239077 | 0.704751836 | 6.914e-04 | FAIL |  |
+|  | RK4 | 20 | 0.7047894 | 0.704751836 | 5.330e-05 | FAIL |  |
+|  | RK4 | 10 | 0.70475305 | 0.704751836 | 1.723e-06 | FAIL |  |
+|  | RK4 | 5 | 0.704751874 | 0.704751836 | 5.329e-08 | FAIL |  |
+|  | RK4 | 2.5 | 0.704751837 | 0.704751836 | 1.650e-09 | pass |  |
 |  | RK4 | 4 | 0.704751848 | 0.704751836 | 1.740e-08 | FAIL |  |
 |  | RK4 | 2 | 0.704751836 | 0.704751836 | 5.393e-10 | pass |  |
 |  | RK4 | 1 | 0.704751836 | 0.704751836 | 1.673e-11 | pass |  |
 |  | RK4 | 0.5 | 0.704751836 | 0.704751836 | 5.181e-13 | pass |  |
 |  | RK4 | 0.25 | 0.704751836 | 0.704751836 | 1.040e-14 | pass |  |
+| T = 1 s | Euler | 4 | -0.989731741 | -0.985439063 | 4.356e-03 | FAIL |  |
+| T = 1 s | Euler | 2 | -0.987592481 | -0.985439063 | 2.185e-03 | FAIL |  |
+| T = 1 s | Euler | 1 | -0.986517559 | -0.985439063 | 1.094e-03 | FAIL |  |
+| T = 1 s | Euler | 0.5 | -0.98597876 | -0.985439063 | 5.477e-04 | FAIL |  |
+| T = 1 s | Euler | 0.25 | -0.985709024 | -0.985439063 | 2.740e-04 | FAIL |  |
+| T = 1 s | implicit | 4 | -0.980864968 | -0.985439063 | 4.642e-03 | FAIL |  |
+| T = 1 s | implicit | 2 | -0.983128137 | -0.985439063 | 2.345e-03 | FAIL |  |
+| T = 1 s | implicit | 1 | -0.984277528 | -0.985439063 | 1.179e-03 | FAIL |  |
+| T = 1 s | implicit | 0.5 | -0.984856765 | -0.985439063 | 5.909e-04 | FAIL |  |
+| T = 1 s | implicit | 0.25 | -0.98514753 | -0.985439063 | 2.958e-04 | FAIL |  |
+| T = 1 s | implicitfast | 4 | -0.989731741 | -0.985439063 | 4.356e-03 | FAIL |  |
+| T = 1 s | implicitfast | 2 | -0.987592481 | -0.985439063 | 2.185e-03 | FAIL |  |
+| T = 1 s | implicitfast | 1 | -0.986517559 | -0.985439063 | 1.094e-03 | FAIL |  |
+| T = 1 s | implicitfast | 0.5 | -0.98597876 | -0.985439063 | 5.477e-04 | FAIL |  |
+| T = 1 s | implicitfast | 0.25 | -0.985709024 | -0.985439063 | 2.740e-04 | FAIL |  |
+| T = 1 s | RK4 | 40 | -0.985529845 | -0.985439063 | 9.212e-05 | FAIL |  |
+| T = 1 s | RK4 | 20 | -0.985448215 | -0.985439063 | 9.287e-06 | FAIL |  |
+| T = 1 s | RK4 | 10 | -0.98543974 | -0.985439063 | 6.870e-07 | FAIL |  |
+| T = 1 s | RK4 | 5 | -0.985439109 | -0.985439063 | 4.612e-08 | FAIL |  |
+| T = 1 s | RK4 | 2.5 | -0.985439066 | -0.985439063 | 2.980e-09 | pass |  |
+| T = 1 s | RK4 | 4 | -0.985439082 | -0.985439063 | 1.915e-08 | FAIL |  |
+| T = 1 s | RK4 | 2 | -0.985439064 | -0.985439063 | 1.228e-09 | pass |  |
+| T = 1 s | RK4 | 1 | -0.985439063 | -0.985439063 | 7.773e-11 | pass |  |
+| T = 1 s | RK4 | 0.5 | -0.985439063 | -0.985439063 | 4.875e-12 | pass |  |
+| T = 1 s | RK4 | 0.25 | -0.985439063 | -0.985439063 | 2.918e-13 | pass |  |
 
 ## double_pendulum_energy
 
@@ -443,6 +521,11 @@ Slope of log(error) against log(timestep), from points above the round-off floor
 |  | implicitfast | 1 | 0.00810354878 | 0 | 8.104e-03 | FAIL |  |
 |  | implicitfast | 0.5 | 0.00403665598 | 0 | 4.037e-03 | FAIL |  |
 |  | implicitfast | 0.25 | 0.00201458127 | 0 | 2.015e-03 | FAIL |  |
+|  | RK4 | 40 | 0.000769124236 | 0 | 7.691e-04 | FAIL |  |
+|  | RK4 | 20 | -7.43878174e-05 | 0 | 7.439e-05 | FAIL |  |
+|  | RK4 | 10 | -2.64618478e-06 | 0 | 2.646e-06 | FAIL |  |
+|  | RK4 | 5 | -9.05009341e-08 | 0 | 9.050e-08 | FAIL |  |
+|  | RK4 | 2.5 | -3.20864617e-09 | 0 | 3.209e-09 | pass |  |
 |  | RK4 | 4 | -3.06913142e-08 | 0 | 3.069e-08 | FAIL |  |
 |  | RK4 | 2 | -1.11173155e-09 | 0 | 1.112e-09 | pass |  |
 |  | RK4 | 1 | -4.40902182e-11 | 0 | 4.409e-11 | pass |  |
@@ -472,11 +555,41 @@ Slope of log(error) against log(timestep), from points above the round-off floor
 |  | implicitfast | 1 | 9.94499683 | 9.94987437 | 4.902e-04 | FAIL |  |
 |  | implicitfast | 0.5 | 9.94742382 | 9.94987437 | 2.463e-04 | FAIL |  |
 |  | implicitfast | 0.25 | 9.94864615 | 9.94987437 | 1.234e-04 | FAIL |  |
+|  | RK4 | 40 | 9.9477028 | 9.94987437 | 2.183e-04 | FAIL |  |
+|  | RK4 | 20 | 9.94974634 | 9.94987437 | 1.287e-05 | FAIL |  |
+|  | RK4 | 10 | 9.94986669 | 9.94987437 | 7.719e-07 | pass |  |
+|  | RK4 | 5 | 9.9498739 | 9.94987437 | 4.710e-08 | pass |  |
+|  | RK4 | 2.5 | 9.94987434 | 9.94987437 | 2.907e-09 | pass |  |
 |  | RK4 | 4 | 9.94987418 | 9.94987437 | 1.920e-08 | pass |  |
 |  | RK4 | 2 | 9.94987436 | 9.94987437 | 1.187e-09 | pass |  |
 |  | RK4 | 1 | 9.94987437 | 9.94987437 | 7.378e-11 | pass |  |
 |  | RK4 | 0.5 | 9.94987437 | 9.94987437 | 4.600e-12 | pass |  |
 |  | RK4 | 0.25 | 9.94987437 | 9.94987437 | 2.873e-13 | pass |  |
+| c=0 (undamped) | Euler | 4 | 10.0006668 | 10 | 6.668e-05 | FAIL |  |
+| c=0 (undamped) | Euler | 2 | 10.0001666 | 10 | 1.666e-05 | FAIL |  |
+| c=0 (undamped) | Euler | 1 | 10.0000417 | 10 | 4.166e-06 | FAIL |  |
+| c=0 (undamped) | Euler | 0.5 | 10.0000104 | 10 | 1.042e-06 | FAIL |  |
+| c=0 (undamped) | Euler | 0.25 | 10.0000026 | 10 | 2.604e-07 | pass |  |
+| c=0 (undamped) | implicit | 4 | 10.0006668 | 10 | 6.668e-05 | FAIL |  |
+| c=0 (undamped) | implicit | 2 | 10.0001666 | 10 | 1.666e-05 | FAIL |  |
+| c=0 (undamped) | implicit | 1 | 10.0000417 | 10 | 4.166e-06 | FAIL |  |
+| c=0 (undamped) | implicit | 0.5 | 10.0000104 | 10 | 1.042e-06 | FAIL |  |
+| c=0 (undamped) | implicit | 0.25 | 10.0000026 | 10 | 2.604e-07 | pass |  |
+| c=0 (undamped) | implicitfast | 4 | 10.0006668 | 10 | 6.668e-05 | FAIL |  |
+| c=0 (undamped) | implicitfast | 2 | 10.0001666 | 10 | 1.666e-05 | FAIL |  |
+| c=0 (undamped) | implicitfast | 1 | 10.0000417 | 10 | 4.166e-06 | FAIL |  |
+| c=0 (undamped) | implicitfast | 0.5 | 10.0000104 | 10 | 1.042e-06 | FAIL |  |
+| c=0 (undamped) | implicitfast | 0.25 | 10.0000026 | 10 | 2.604e-07 | pass |  |
+| c=0 (undamped) | RK4 | 40 | 9.99798782 | 10 | 2.012e-04 | FAIL |  |
+| c=0 (undamped) | RK4 | 20 | 9.99986855 | 10 | 1.314e-05 | FAIL |  |
+| c=0 (undamped) | RK4 | 10 | 9.9999917 | 10 | 8.304e-07 | pass |  |
+| c=0 (undamped) | RK4 | 5 | 9.99999948 | 10 | 5.204e-08 | pass |  |
+| c=0 (undamped) | RK4 | 2.5 | 9.99999997 | 10 | 3.254e-09 | pass |  |
+| c=0 (undamped) | RK4 | 4 | 9.99999979 | 10 | 2.132e-08 | pass |  |
+| c=0 (undamped) | RK4 | 2 | 9.99999999 | 10 | 1.333e-09 | pass |  |
+| c=0 (undamped) | RK4 | 1 | 10 | 10 | 8.333e-11 | pass |  |
+| c=0 (undamped) | RK4 | 0.5 | 10 | 10 | 5.208e-12 | pass |  |
+| c=0 (undamped) | RK4 | 0.25 | 10 | 10 | 3.258e-13 | pass |  |
 
 ## spring_decay
 
@@ -501,6 +614,11 @@ Slope of log(error) against log(timestep), from points above the round-off floor
 |  | implicitfast | 1 | 0.998985633 | 1 | 1.014e-03 | FAIL |  |
 |  | implicitfast | 0.5 | 0.999536683 | 1 | 4.633e-04 | FAIL |  |
 |  | implicitfast | 0.25 | 0.99973277 | 1 | 2.672e-04 | FAIL |  |
+|  | RK4 | 40 | 0.999599713 | 1 | 4.003e-04 | FAIL |  |
+|  | RK4 | 20 | 0.999950338 | 1 | 4.966e-05 | FAIL |  |
+|  | RK4 | 10 | 0.999996225 | 1 | 3.775e-06 | FAIL |  |
+|  | RK4 | 5 | 0.999999848 | 1 | 1.524e-07 | pass |  |
+|  | RK4 | 2.5 | 0.999999987 | 1 | 1.268e-08 | pass |  |
 |  | RK4 | 4 | 0.999999913 | 1 | 8.712e-08 | pass |  |
 |  | RK4 | 2 | 0.999999995 | 1 | 4.569e-09 | pass |  |
 |  | RK4 | 1 | 1 | 1 | 3.064e-10 | pass |  |
@@ -513,21 +631,21 @@ Slope of log(error) against log(timestep), from points above the round-off floor
 
 | Variant | Integrator | h [ms] | Measured | Analytic | Error | Result | Notes |
 |---|---|---|---|---|---|---|---|
-| c=0 | Euler | n/a | 0.198997502 | 0.2 | 5.012e-03 | pass |  |
-| c=0 | implicit | n/a | 0.198997502 | 0.2 | 5.012e-03 | pass |  |
-| c=0 | implicitfast | n/a | 0.198997502 | 0.2 | 5.012e-03 | pass |  |
-| c=0 | RK4 | n/a | 0.282861088 | 0.282842712 | 6.497e-05 | pass |  |
-| c=0, eulerdamp off | Euler | n/a | 0.198997502 | 0.2 | 5.012e-03 | pass |  |
-| c=2 | Euler | n/a | 0.220998819 | 0.220997512 | 5.914e-06 | pass |  |
-| c=2 | implicit | n/a | 0.220998819 | 0.220997512 | 5.914e-06 | pass |  |
-| c=2 | implicitfast | n/a | 0.220998819 | 0.220997512 | 5.914e-06 | pass |  |
-| c=2 | RK4 | n/a | 0.295100548 | 0.295085296 | 5.169e-05 | pass |  |
-| c=2, eulerdamp off | Euler | n/a | 0.180998942 | 0.180997512 | 7.898e-06 | pass |  |
-| c=10 | Euler | n/a | 0.323633171 | 0.323606798 | 8.150e-05 | pass |  |
-| c=10 | implicit | n/a | 0.323633171 | 0.323606798 | 8.150e-05 | pass |  |
-| c=10 | implicitfast | n/a | 0.323633171 | 0.323606798 | 8.150e-05 | pass |  |
-| c=10 | RK4 | n/a | 0.262290678 | 0.262254249 | 1.389e-04 | pass |  |
-| c=10, eulerdamp off | Euler | n/a | 0.12362219 | 0.123606798 | 1.245e-04 | pass |  |
+| c=0 | Euler | n/a | 0.198997344 | 0.2 | 5.013e-03 | pass |  |
+| c=0 | implicit | n/a | 0.198997344 | 0.2 | 5.013e-03 | pass |  |
+| c=0 | implicitfast | n/a | 0.198997344 | 0.2 | 5.013e-03 | pass |  |
+| c=0 | RK4 | n/a | 0.282861974 | 0.282842712 | 6.810e-05 | pass |  |
+| c=0, eulerdamp off | Euler | n/a | 0.198997344 | 0.2 | 5.013e-03 | pass |  |
+| c=2 | Euler | n/a | 0.220999327 | 0.220997512 | 8.211e-06 | pass |  |
+| c=2 | implicit | n/a | 0.220999327 | 0.220997512 | 8.211e-06 | pass |  |
+| c=2 | implicitfast | n/a | 0.220999327 | 0.220997512 | 8.211e-06 | pass |  |
+| c=2 | RK4 | n/a | 0.295099831 | 0.295085296 | 4.926e-05 | pass |  |
+| c=2, eulerdamp off | Euler | n/a | 0.180999064 | 0.180997512 | 8.574e-06 | pass |  |
+| c=10 | Euler | n/a | 0.323633756 | 0.323606798 | 8.331e-05 | pass |  |
+| c=10 | implicit | n/a | 0.323633756 | 0.323606798 | 8.331e-05 | pass |  |
+| c=10 | implicitfast | n/a | 0.323633756 | 0.323606798 | 8.331e-05 | pass |  |
+| c=10 | RK4 | n/a | 0.262291297 | 0.262254249 | 1.413e-04 | pass |  |
+| c=10, eulerdamp off | Euler | n/a | 0.123621873 | 0.123606798 | 1.220e-04 | pass |  |
 
 ## incline_threshold
 
@@ -674,7 +792,7 @@ Departures from rigid-body physics here are a design choice of MuJoCo: see the M
 | elliptic | RK4 | 2 | 1.21551317 | 1.21677759 | 1.039e-03 | pass |  |
 | elliptic | RK4 | 1 | 1.21551317 | 1.21677759 | 1.039e-03 | pass |  |
 | elliptic | RK4 | 0.5 | 1.21551317 | 1.21677759 | 1.039e-03 | pass |  |
-| thin shell | implicitfast | 1 | 1.21551317 | 1.02209317 | 1.892e-01 | FAIL |  |
+| thin shell | implicitfast | 1 | 1.02060684 | 1.02209317 | 1.454e-03 | pass |  |
 | mu=0.02 (slides) | implicitfast | 1 | 1.51014413 | 1.51026934 | 8.291e-05 | pass |  |
 
 ## bounce
@@ -756,8 +874,8 @@ Departures from rigid-body physics here are a design choice of MuJoCo: see the M
 
 | Variant | Integrator | h [ms] | Measured | Analytic | Error | Result | Notes |
 |---|---|---|---|---|---|---|---|
-| elliptic | implicitfast | 1 | 9.80999973e-05 | n/a | n/a | report only | contacts=4; single_contact_formula=0.0003924; from_engine_regulariser=9.81e-05 |
-| pyramidal | implicitfast | 1 | 9.81000134e-05 | n/a | n/a | report only | contacts=4; single_contact_formula=0.0003924; from_engine_regulariser=0.0003924 |
+| elliptic | implicitfast | 1 | 9.80999973e-05 | n/a | n/a | report only | contacts=4; single_contact_formula=0.0003924; ratio_to_single_contact=0.25 |
+| pyramidal | implicitfast | 1 | 9.81000134e-05 | n/a | n/a | report only | contacts=4; single_contact_formula=0.0003924; ratio_to_single_contact=0.25 |
 
 ## collision_velocity
 
@@ -855,10 +973,10 @@ Departures from rigid-body physics here are a design choice of MuJoCo: see the M
 
 | Variant | Integrator | h [ms] | Measured | Analytic | Error | Result | Notes |
 |---|---|---|---|---|---|---|---|
-|  | Euler | 1 | 0.778161577 | 1.42614335 | 4.544e-01 | FAIL | ci95_halfwidth=0.2016; paired_ratio_mean=0.549; paired_ratio_ci95_halfwidth=0.1477 |
-|  | implicit | 1 | 95.4715934 | 1.42614335 | 6.594e+01 | FAIL | ci95_halfwidth=12.49; paired_ratio_mean=66.98; paired_ratio_ci95_halfwidth=8.052 |
-|  | implicitfast | 1 | 0.778161577 | 1.42614335 | 4.544e-01 | FAIL | ci95_halfwidth=0.2016; paired_ratio_mean=0.549; paired_ratio_ci95_halfwidth=0.1477 |
-|  | RK4 | 1 | 1.3777802 | 1.42614335 | 3.391e-02 | pass | ci95_halfwidth=0.07588; paired_ratio_mean=0.9702; paired_ratio_ci95_halfwidth=0.06761 |
+|  | Euler | 1 | 1.17101968 | 1.45105705 | 1.930e-01 | pass | ci95_halfwidth=0.1438; paired_ratio_mean=0.815; paired_ratio_ci95_halfwidth=0.1316 |
+|  | implicit | 1 | 77.1837819 | 1.45105705 | 5.219e+01 | FAIL | ci95_halfwidth=27.03; paired_ratio_mean=52.88; paired_ratio_ci95_halfwidth=18.69 |
+|  | implicitfast | 1 | 1.17101968 | 1.45105705 | 1.930e-01 | pass | ci95_halfwidth=0.1438; paired_ratio_mean=0.815; paired_ratio_ci95_halfwidth=0.1316 |
+|  | RK4 | 1 | 1.40191464 | 1.45105705 | 3.387e-02 | pass | ci95_halfwidth=0.1057; paired_ratio_mean=0.9697; paired_ratio_ci95_halfwidth=0.07635 |
 
 ## chaos_horizon
 

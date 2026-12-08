@@ -21,7 +21,6 @@ def load(model: str, s, timestep=None):
     m = mujoco.MjModel.from_xml_path(str(MODELS / model))
     m.opt.integrator = _INT[s.integrator]
     m.opt.timestep = timestep if timestep is not None else s.timestep
-    m.opt.enableflags |= mujoco.mjtEnableBit.mjENBL_ENERGY
     m.opt.disableflags |= mujoco.mjtDisableBit.mjDSBL_AUTORESET  # never hide a blow-up
     if s.get("cone"):
         m.opt.cone = _CONE[s.get("cone")]

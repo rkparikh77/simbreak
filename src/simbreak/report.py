@@ -30,6 +30,7 @@ def plot_case(case, rows, path) -> bool:
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
+    import matplotlib.ticker
 
     main = case.sweep[0].variant
     lines = {}
@@ -47,9 +48,10 @@ def plot_case(case, rows, path) -> bool:
     if case.tolerance:
         ax.axhline(case.tolerance, color="gray", linewidth=0.8, linestyle="-.", label="tolerance")
     ax.set_xlabel("timestep h [s]")
-    ax.set_ylabel("relative error" if case.analytic(case.recommended) else "error")
+    ax.set_ylabel("relative error" if any(r["analytic"] for r in rows) else "error (normalised drift)")
     ax.set_title(case.title + (f" ({main})" if main else ""), fontsize=9)
     ax.grid(True, which="both", linewidth=0.3)
+    ax.xaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())  # minor labels overlap
     ax.legend(fontsize=7)
     fig.tight_layout()
     fig.savefig(path, dpi=130)

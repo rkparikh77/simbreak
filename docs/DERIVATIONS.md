@@ -179,7 +179,7 @@ because the stored velocity $v_n$ is the half-step velocity relabelled.
 $p^2/2J + V(\theta)$ and conserves a modified energy $\tilde E = E + O(h)$ over exponentially long
 times (Hairer, Lubich, Wanner, *Geometric Numerical Integration*, ch. IX). The true energy then
 oscillates within $O(h)$ of its initial value instead of drifting. RK4 is not symplectic and
-dissipates at a rate $\propto h^4$ for this problem.
+loses energy steadily; D14 shows the rate is $\propto h^5$ for a linear oscillator.
 
 **One hinge has no velocity-dependent force.** The generalised bias force of a single body on a
 fixed hinge is only gravity, so the velocity derivatives used by `implicit` and `implicitfast` are
@@ -258,7 +258,8 @@ after $v_0^2 / (2\mu g)$.
 
 **Pyramidal cone.** With `cone="pyramidal"` MuJoCo represents the contact force as a non-negative
 combination of the four edges $n \pm \mu t_1$, $n \pm \mu t_2$, where $t_1, t_2$ are the tangent
-axes of the contact frame (MuJoCo documentation, Computation > Friction cones). With weights
+axes of the contact frame (our reading of the MuJoCo documentation, Computation > Friction cones;
+the direction dependence derived from it is confirmed by case `incline_threshold`). With weights
 $\lambda_i^\pm \ge 0$: $f_n = \sum\lambda$, $f_{t_i} = \mu(\lambda_i^+ - \lambda_i^-)$, hence
 
 $$|f_{t_1}| + |f_{t_2}| \le \mu f_n .$$
@@ -275,8 +276,10 @@ $\mu_{\text{eff}} = \mu$ in every direction.
 
 ## D8. Soft friction: creep, and the normal force of a sliding contact
 
-**Starting point: MuJoCo's contact model** (MuJoCo documentation, Computation > Constraint model
-and Modeling > Solver parameters). For the active constraint rows the contact force $f$ solves
+**Starting point: MuJoCo's contact model**, as we read the MuJoCo documentation (Computation >
+Constraint model and Modeling > Solver parameters). The evidence that this reading is right is
+that the two results derived from it below match the engine to round-off (cases `incline_creep`
+and `sliding_normal_force`). For the active constraint rows the contact force $f$ solves
 
 $$\min_{f \in \mathcal K}\; \tfrac12 f^\top (A + R) f + f^\top (a_0 - a_{\text{ref}}) \tag{8.1}$$
 
@@ -424,9 +427,10 @@ reads $R_i f_i = a_{\text{ref}} = -k d\,r$, so
 
 $$|r_0| = \frac{R_i\,m g}{n\,k\,d} .$$
 
-For the box model the engine reports $\hat A_{ii} = 1/m$ (read from `efc_R`), which gives
-$|r_0| = (1-d)\,g\,t_c^2\zeta^2 / n$: a box on four contacts sinks a quarter as far as a sphere of
-the same mass on one. This case is report-only, because it uses a value read from the engine.
+If $\hat A_{ii} = 1/m$ (the translational part only), this gives
+$|r_0| = (1-d)\,g\,t_c^2\zeta^2 / n$: a box on four contacts would sink a quarter as far as a
+sphere of the same mass on one. The value of $\hat A_{ii}$ is an engine detail that is not derived
+here, so this case is report-only; the measured ratio is in the report.
 
 *Tests: `test_rest_penetration`, `test_solref_to_KB`.*
 
@@ -550,6 +554,21 @@ exactly when $y^2 \le 8$:
 
 $$\boxed{h_{\max} = \frac{2\sqrt2}{\omega} \quad (c = 0)}$$
 
+**What Euler does below the limit.** The eigenvalues $\rho$ of the one-step map above give the
+frequency and decay rate the integrator actually produces: $\tilde\omega = |\arg\rho| / h$,
+$\tilde\gamma = -\ln|\rho| / h$ (`euler_discrete_oscillator`). From
+$|\rho|^2 = \delta = 1 - \beta$ and $\cos(\tilde\omega h) = \tau / (2\sqrt\delta)$:
+with $c = 0$, $\cos(\tilde\omega h) = 1 - \tfrac12 h^2\omega^2$, so
+$\tilde\omega = \omega\,(1 + h^2\omega^2/24 + \dots)$, a second-order frequency error (the
+leapfrog property of D5). With $c \ne 0$ the terms in $\beta = hc/(m + hc)$ enter at first order,
+so both frequency and decay rate are first-order accurate. (The prediction file said order 2 for
+the damped frequency; that was wrong.)
+
+**Energy drift of RK4.** For $c = 0$, $|R(iy)|^2 = 1 - y^6/72 + \dots$ means the amplitude shrinks
+by a factor $1 - (h\omega)^6/144$ per step, i.e. the energy decays at a rate $\propto h^5$ per unit
+time, one order better than RK4's fourth-order phase error. Quantities that do not see the phase
+error (energy, and to a lesser extent the period) can therefore converge faster than order 4.
+
 **Bias of the measurement.** The suite calls a run unstable when $|x|$ exceeds 10 times its
 initial value within 5000 steps. For undamped symplectic Euler the map conserves
 $\omega^2x^2 + v^2 - h\omega^2 x v$, so the largest $|x|$ on the invariant ellipse through
@@ -557,7 +576,8 @@ $(x_0, 0)$ is $x_0/\sqrt{1 - (h\omega/2)^2}$, which exceeds $10 x_0$ once $h\ome
 measured boundary for that one case is therefore expected to be $0.5\%$ below the true one, inside
 the $1\%$ tolerance.
 
-*Tests: `test_stability_limit_matches_spectral_radius`, `test_rk4_undamped_limit`.*
+*Tests: `test_stability_limit_matches_spectral_radius`, `test_rk4_undamped_limit`,
+`test_euler_discrete_oscillator`.*
 
 ## D15. Chaos: Lyapunov exponent and agreement horizon
 
